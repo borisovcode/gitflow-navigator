@@ -47,7 +47,7 @@ A `git flow` CLI must be installed and available on `PATH`:
   *Settings → Plugins → ⚙ → Install Plugin from Disk…*
 - **Custom plugin repository:**
   *Settings → Plugins → ⚙ → Manage Plugin Repositories…* →
-  `https://github.com/borisovcode/gitflow-navigator/releases/latest/download/updatePlugins.xml`
+  `https://raw.githubusercontent.com/borisovcode/gitflow-navigator/main/docs/updatePlugins.xml`
 
 > If the original *Git Flow Integration* plugin is installed, uninstall it to
 > avoid duplicate menu entries. Both plugins can coexist technically, but the

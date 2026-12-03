@@ -21,7 +21,7 @@ Works with both CLI implementations:
   *Settings → Plugins → ⚙ → Install Plugin from Disk…*
 - **Custom plugin repository:**
   *Settings → Plugins → ⚙ → Manage Plugin Repositories…* →
-  `https://github.com/borisovcode/gitflow-navigator/releases/latest/download/updatePlugins.xml`
+  `https://raw.githubusercontent.com/borisovcode/gitflow-navigator/main/docs/updatePlugins.xml`
 
 A `git flow` CLI (`git-flow` or `git-flow-next`) must be available on `PATH`.
 

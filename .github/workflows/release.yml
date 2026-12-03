@@ -53,6 +53,23 @@ jobs:
           EOF
           cat build/distributions/updatePlugins.xml
 
+      - name: Sync repository index on main
+        run: |
+          # GitHub serves release assets as attachments, which the IDE cannot read as a
+          # plugin repository index. Keep docs/updatePlugins.xml up to date instead.
+          git fetch origin main
+          git checkout -B main origin/main
+          cp build/distributions/updatePlugins.xml docs/updatePlugins.xml
+          if git diff --quiet -- docs/updatePlugins.xml; then
+            echo "docs/updatePlugins.xml is already up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/updatePlugins.xml
+          git commit -m "chore: update repository index for ${{ steps.meta.outputs.version }}"
+          git push origin main
+
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
@@ -72,7 +89,7 @@ jobs:
 
             **Install or update from the IDE**
             Add a custom plugin repository in *Settings → Plugins → ⚙ → Manage Plugin Repositories…*:
-            `https://github.com/${{ github.repository }}/releases/latest/download/updatePlugins.xml`
+            `https://raw.githubusercontent.com/${{ github.repository }}/main/docs/updatePlugins.xml`
 
             Requires a git-flow CLI: [git-flow AVH](https://github.com/petervanderdoes/gitflow-avh)
             or [git-flow-next](https://github.com/gittower/git-flow-next).
