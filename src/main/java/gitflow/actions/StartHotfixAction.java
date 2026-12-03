@@ -11,6 +11,7 @@ import gitflow.ui.GitflowStartHotfixDialog;
 import gitflow.ui.NotifyUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import gitflow.GitflowErrorParser;
 
 
 public class StartHotfixAction extends AbstractStartAction {
@@ -61,7 +62,7 @@ public class StartHotfixAction extends AbstractStartAction {
                     branchUtil.getPrefixHotfix(), hotfixBranchName, baseBranchName);
             NotifyUtil.notifySuccess(myProject, hotfixBranchName, startedHotfixMessage);
         } else {
-            NotifyUtil.notifyError(myProject, "Error", "Please have a look at the Version Control console for more details");
+            NotifyUtil.notifyError(myProject, "Error", GitflowErrorParser.describe(result));
         }
 
         myRepo.update();

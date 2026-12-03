@@ -12,6 +12,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.Iterator;
+import gitflow.GitflowErrorParser;
 
 public class TrackReleaseAction extends AbstractTrackAction {
 
@@ -58,7 +59,7 @@ public class TrackReleaseAction extends AbstractTrackAction {
                             NotifyUtil.notifySuccess(myProject, releaseName, trackedReleaseMessage);
                         }
                         else {
-                            NotifyUtil.notifyError(myProject, "Error", "Please have a look at the Version Control console for more details");
+                            NotifyUtil.notifyError(myProject, "Error", GitflowErrorParser.describe(result));
                         }
 
                         myRepo.update();

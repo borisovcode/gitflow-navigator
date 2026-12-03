@@ -12,6 +12,7 @@ import gitflow.GitflowConfigUtil;
 import gitflow.GitflowConfigurable;
 import gitflow.ui.NotifyUtil;
 import org.jetbrains.annotations.NotNull;
+import gitflow.GitflowErrorParser;
 
 public class FinishHotfixAction extends AbstractBranchAction {
 
@@ -67,7 +68,7 @@ public class FinishHotfixAction extends AbstractBranchAction {
                         NotifyUtil.notifySuccess(myProject, hotfixName, finishedHotfixMessage);
                     }
                     else {
-                        NotifyUtil.notifyError(myProject, "Error", "Please have a look at the Version Control console for more details");
+                        NotifyUtil.notifyError(myProject, "Error", GitflowErrorParser.describe(result));
                     }
 
                     myRepo.update();

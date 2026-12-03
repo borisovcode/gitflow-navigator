@@ -33,11 +33,39 @@ public class GitflowImpl extends GitImpl implements Gitflow {
     @Override
     public GitCommandResult runCommand(@NotNull GitLineHandler handler) {
         if (!GitFlowCommand.isAvailable()) {
-            return new GitCommandResult(false, 1, new ArrayList<String>(), new ArrayList<String>(List.of(
-                    "Gitflow Navigator cannot run 'git flow': this IDE build does not expose the required",
-                    "Git command API. Please update the plugin to a newer version.")));
+            return failure("Gitflow Navigator cannot run 'git flow': this IDE build does not expose the"
+                    + " required Git command API. Please update the plugin to a newer version.");
         }
         return super.runCommand(handler);
+    }
+
+    /**
+     * Runs a command after the preflight checks pass, holding a per-repository lock for the
+     * duration of the operation.
+     */
+    private GitCommandResult run(@NotNull GitRepository repository,
+                                 @NotNull GitLineHandler handler,
+                                 @NotNull GitflowPreflight.Operation operation) {
+        GitflowPreflight.Problem problem = GitflowPreflight.check(repository, operation);
+        if (problem != null) {
+            return failure(problem.toString());
+        }
+        if (!GitflowOperationLock.tryAcquire(repository)) {
+            return failure("Another git-flow operation is already running in '"
+                    + repository.getRoot().getName() + "'. Wait for it to finish and try again.");
+        }
+        try {
+            return runCommand(handler);
+        } finally {
+            GitflowOperationLock.release(repository);
+        }
+    }
+
+    @NotNull
+    private static GitCommandResult failure(@NotNull String message) {
+        List<String> errors = new ArrayList<>();
+        errors.add(message);
+        return new GitCommandResult(false, 1, new ArrayList<>(), errors);
     }
 
     private void addOptionsCommand(GitLineHandler h, Project project, String optionId){
@@ -98,7 +126,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
             h.addParameters("-f");
         }
 
-        return runCommand(h);
+        return run(repository, h, GitflowPreflight.Operation.INIT);
     }
 
     private static void addNextInitFlags(GitLineHandler h, GitflowInitOptions options) {
@@ -142,7 +170,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
         for (GitLineHandlerListener listener : listeners) {
             h.addLineListener(listener);
         }
-        return runCommand(h);
+        return run(repository, h, GitflowPreflight.Operation.START);
     }
 
     public GitCommandResult finishFeature(@NotNull GitRepository repository,
@@ -170,7 +198,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
         for (GitLineHandlerListener listener : listeners) {
             h.addLineListener(listener);
         }
-        return runCommand(h);
+        return run(repository, h, GitflowPreflight.Operation.FINISH);
     }
 
 
@@ -188,7 +216,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
         for (GitLineHandlerListener listener : listeners) {
             h.addLineListener(listener);
         }
-        return runCommand(h);
+        return run(repository, h, GitflowPreflight.Operation.PUBLISH);
     }
 
 
@@ -209,7 +237,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
         for (GitLineHandlerListener listener : listeners) {
             h.addLineListener(listener);
         }
-        return runCommand(h);
+        return run(repository, h, GitflowPreflight.Operation.TRACK);
     }
 
     public GitCommandResult trackFeature(@NotNull GitRepository repository,
@@ -226,7 +254,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
         for (GitLineHandlerListener listener : listeners) {
             h.addLineListener(listener);
         }
-        return runCommand(h);
+        return run(repository, h, GitflowPreflight.Operation.TRACK);
     }
 
 
@@ -248,7 +276,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
         for (GitLineHandlerListener listener : listeners) {
             h.addLineListener(listener);
         }
-        return runCommand(h);
+        return run(repository, h, GitflowPreflight.Operation.START);
     }
 
     public GitCommandResult finishRelease(@NotNull GitRepository repository,
@@ -283,7 +311,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
         for (GitLineHandlerListener listener : listeners) {
             h.addLineListener(listener);
         }
-        return runCommand(h);
+        return run(repository, h, GitflowPreflight.Operation.FINISH);
     }
 
 
@@ -302,7 +330,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
         for (GitLineHandlerListener listener : listeners) {
             h.addLineListener(listener);
         }
-        return runCommand(h);
+        return run(repository, h, GitflowPreflight.Operation.PUBLISH);
     }
 
     public GitCommandResult trackRelease(@NotNull GitRepository repository,
@@ -319,7 +347,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
         for (GitLineHandlerListener listener : listeners) {
             h.addLineListener(listener);
         }
-        return runCommand(h);
+        return run(repository, h, GitflowPreflight.Operation.TRACK);
     }
 
 
@@ -346,7 +374,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
         for (GitLineHandlerListener listener : listeners) {
             h.addLineListener(listener);
         }
-        return runCommand(h);
+        return run(repository, h, GitflowPreflight.Operation.START);
     }
 
     public GitCommandResult finishHotfix(@NotNull GitRepository repository,
@@ -378,7 +406,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
         for (GitLineHandlerListener listener : listeners) {
             h.addLineListener(listener);
         }
-        return runCommand(h);
+        return run(repository, h, GitflowPreflight.Operation.FINISH);
     }
 
     public GitCommandResult publishHotfix(@NotNull GitRepository repository,
@@ -396,7 +424,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
         for (GitLineHandlerListener listener : listeners) {
             h.addLineListener(listener);
         }
-        return runCommand(h);
+        return run(repository, h, GitflowPreflight.Operation.PUBLISH);
     }
 
     private void setUrl(GitLineHandler h, GitRepository repository) {
@@ -431,7 +459,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
         for (GitLineHandlerListener listener : listeners) {
             h.addLineListener(listener);
         }
-        return runCommand(h);
+        return run(repository, h, GitflowPreflight.Operation.START);
     }
 
     public GitCommandResult finishBugfix(@NotNull GitRepository repository,
@@ -457,7 +485,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
         for (GitLineHandlerListener listener : listeners) {
             h.addLineListener(listener);
         }
-        return runCommand(h);
+        return run(repository, h, GitflowPreflight.Operation.FINISH);
     }
 
 
@@ -475,7 +503,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
         for (GitLineHandlerListener listener : listeners) {
             h.addLineListener(listener);
         }
-        return runCommand(h);
+        return run(repository, h, GitflowPreflight.Operation.PUBLISH);
     }
 
 
@@ -496,7 +524,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
         for (GitLineHandlerListener listener : listeners) {
             h.addLineListener(listener);
         }
-        return runCommand(h);
+        return run(repository, h, GitflowPreflight.Operation.TRACK);
     }
 
     public GitCommandResult trackBugfix(@NotNull GitRepository repository,
@@ -513,7 +541,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
         for (GitLineHandlerListener listener : listeners) {
             h.addLineListener(listener);
         }
-        return runCommand(h);
+        return run(repository, h, GitflowPreflight.Operation.TRACK);
     }
 
     @Override

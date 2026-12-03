@@ -6,6 +6,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-03
+
+### Added
+- Preflight checks before every operation. The plugin now refuses to run and
+  explains what to fix when:
+  - a merge, rebase, revert or cherry-pick is still in progress;
+  - `HEAD` is detached instead of being on a branch;
+  - a publish or track is started in a repository without remotes;
+  - a finish is started with uncommitted changes (it merges, tags and deletes
+    branches, so the working tree must be clean).
+- A per-repository operation lock: a second git-flow operation on the same
+  repository is rejected with a clear message instead of running concurrently.
+- Actionable failure messages: CLI output is parsed into human text for a
+  missing CLI, an uninitialised repository, an unsupported `git flow` version,
+  merge conflicts, a dirty working tree, an existing branch, a missing remote
+  and authentication failures.
+- 12 new unit tests (35 in total) covering the error parser and the lock.
+
+### Changed
+- The generic "Please have a look at the Version Control console for more
+  details" notification is gone; every failure now names the actual problem.
+
 ## [1.1.0] - 2026-12-03
 
 ### Added
@@ -106,7 +128,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Based on *Git Flow Integration* by Opher Vishnia and contributors
   (Apache License 2.0). See [NOTICE](NOTICE).
 
-[Unreleased]: https://github.com/borisovcode/gitflow-navigator/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/borisovcode/gitflow-navigator/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/borisovcode/gitflow-navigator/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/borisovcode/gitflow-navigator/compare/v1.0.5...v1.1.0
 [1.0.5]: https://github.com/borisovcode/gitflow-navigator/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/borisovcode/gitflow-navigator/compare/v1.0.3...v1.0.4

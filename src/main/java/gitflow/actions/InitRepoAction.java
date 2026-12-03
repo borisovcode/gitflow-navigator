@@ -12,6 +12,7 @@ import gitflow.GitflowInitOptions;
 import gitflow.ui.GitflowInitOptionsDialog;
 import gitflow.ui.NotifyUtil;
 import org.jetbrains.annotations.NotNull;
+import gitflow.GitflowErrorParser;
 
 public class InitRepoAction extends GitflowAction {
 
@@ -67,7 +68,7 @@ public class InitRepoAction extends GitflowAction {
                         String successMessage = getSuccessMessage();
                         NotifyUtil.notifySuccess(myProject, "", successMessage);
                     } else {
-                        NotifyUtil.notifyError(myProject, "Error", "Please have a look at the Version Control console for more details");
+                        NotifyUtil.notifyError(myProject, "Error", GitflowErrorParser.describe(result));
                     }
 
                     //update the widget

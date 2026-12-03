@@ -8,6 +8,7 @@ import git4idea.repo.GitRepository;
 import gitflow.GitflowConfigUtil;
 import gitflow.ui.NotifyUtil;
 import org.jetbrains.annotations.NotNull;
+import gitflow.GitflowErrorParser;
 
 public class PublishReleaseAction extends AbstractPublishAction {
 
@@ -37,7 +38,7 @@ public class PublishReleaseAction extends AbstractPublishAction {
                     NotifyUtil.notifySuccess(myProject, releaseName, publishedReleaseMessage);
                 }
                 else {
-                    NotifyUtil.notifyError(myProject, "Error", "Please have a look at the Version Control console for more details");
+                    NotifyUtil.notifyError(myProject, "Error", GitflowErrorParser.describe(result));
                 }
 
                 myRepo.update();

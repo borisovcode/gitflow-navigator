@@ -6,7 +6,7 @@ plugins {
 }
 
 group = 'com.borisovcode.gitflow'
-version = '1.1.0'
+version = '1.2.0'
 
 repositories {
     mavenCentral()
@@ -79,7 +79,7 @@ intellijPlatform {
     pluginConfiguration {
         id = 'com.borisovcode.gitflow.navigator'
         name = 'Gitflow Navigator'
-        version = '1.1.0'
+        version = '1.2.0'
         description = "Gitflow Navigator - a Git Flow UI for JetBrains IDEs (IntelliJ IDEA, WebStorm, PyCharm). A maintained fork of Git Flow Integration supporting git-flow AVH and git-flow-next."
 
         vendor {
@@ -94,6 +94,13 @@ intellijPlatform {
         }
 
         changeNotes = """
+
+      <H2>Changelog for 1.2.0</H2>
+      <ul>
+        <li>Preflight checks: the plugin refuses to start an operation in the middle of a merge/rebase, on a detached HEAD, without a remote (publish/track) or with uncommitted changes (finish) and explains what to fix</li>
+        <li>Only one git-flow operation can run per repository at a time</li>
+        <li>Readable error messages: CLI output is translated into actionable text instead of "look at the Version Control console"</li>
+      </ul>
 
       <H2>Changelog for 1.1.0</H2>
       <ul>

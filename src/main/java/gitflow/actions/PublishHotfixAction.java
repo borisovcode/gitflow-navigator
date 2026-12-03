@@ -9,6 +9,7 @@ import git4idea.repo.GitRepository;
 import gitflow.GitflowConfigUtil;
 import gitflow.ui.NotifyUtil;
 import org.jetbrains.annotations.NotNull;
+import gitflow.GitflowErrorParser;
 
 public class PublishHotfixAction extends AbstractPublishAction {
     PublishHotfixAction() {
@@ -36,7 +37,7 @@ public class PublishHotfixAction extends AbstractPublishAction {
                     String publishedHotfixMessage = String.format("A new remote branch '%s%s' was created", branchUtil.getPrefixHotfix(), hotfixName);
                     NotifyUtil.notifySuccess(myProject, hotfixName, publishedHotfixMessage);
                 } else {
-                    NotifyUtil.notifyError(myProject, "Error", "Please have a look at the Version Control console for more details");
+                    NotifyUtil.notifyError(myProject, "Error", GitflowErrorParser.describe(result));
                 }
 
                 myRepo.update();

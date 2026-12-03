@@ -11,6 +11,7 @@ import gitflow.ui.GitflowStartBugfixDialog;
 import gitflow.ui.NotifyUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import gitflow.GitflowErrorParser;
 
 public class StartBugfixAction extends AbstractStartAction {
 
@@ -59,7 +60,7 @@ public class StartBugfixAction extends AbstractStartAction {
             String startedBugfixMessage = String.format("A new branch '%s%s' was created, based on '%s'", branchUtil.getPrefixBugfix(), bugfixName, baseBranchName);
             NotifyUtil.notifySuccess(myProject, bugfixName, startedBugfixMessage);
         } else {
-            NotifyUtil.notifyError(myProject, "Error", "Please have a look at the Version Control console for more details");
+            NotifyUtil.notifyError(myProject, "Error", GitflowErrorParser.describe(result));
         }
 
         myRepo.update();

@@ -11,6 +11,7 @@ import gitflow.ui.GitflowStartFeatureDialog;
 import gitflow.ui.NotifyUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import gitflow.GitflowErrorParser;
 
 public class StartFeatureAction extends AbstractStartAction {
 
@@ -58,7 +59,7 @@ public class StartFeatureAction extends AbstractStartAction {
             String startedFeatureMessage = String.format("A new branch '%s%s' was created, based on '%s'", branchUtil.getPrefixFeature(), featureName, baseBranchName);
             NotifyUtil.notifySuccess(myProject, featureName, startedFeatureMessage);
         } else {
-            NotifyUtil.notifyError(myProject, "Error", "Please have a look at the Version Control console for more details");
+            NotifyUtil.notifyError(myProject, "Error", GitflowErrorParser.describe(result));
         }
 
         myRepo.update();
