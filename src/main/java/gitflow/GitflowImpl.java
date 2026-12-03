@@ -8,10 +8,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 /**
  * @author Opher Vishnia / opherv.com / opherv@gmail.com
@@ -19,30 +18,27 @@ import java.util.HashMap;
 
 public class GitflowImpl extends GitImpl implements Gitflow {
 
-    //we must use reflection to add this command, since the git4idea implementation doesn't expose it
-    private GitCommand GitflowCommand() {
-        Method m = null;
-        try {
-            m = GitCommand.class.getDeclaredMethod("write", String.class);
-        } catch (NoSuchMethodException e) {
-            e.printStackTrace();
-        }
-        //m.invoke(d);//exception java.lang.IllegalAccessException
-        m.setAccessible(true);//Abracadabra
-
-        GitCommand command = null;
-
-        try {
-            command = (GitCommand) m.invoke(null, "flow");//now its ok
-        } catch (IllegalAccessException e) {
-            e.printStackTrace();
-        } catch (InvocationTargetException e) {
-            e.printStackTrace();
-        }
-
-        return command;
+    /**
+     * Returns the {@code git flow} command for a handler.
+     *
+     * <p>If the platform does not expose a way to create it, {@link GitCommand#LOG} is used as a
+     * placeholder: {@link #runCommand(GitLineHandler)} refuses to execute the command in that case,
+     * so the placeholder is never actually run and callers get a readable error instead of a crash.</p>
+     */
+    private static GitCommand flowCommand() {
+        GitCommand command = GitFlowCommand.get();
+        return command != null ? command : GitCommand.LOG;
     }
 
+    @Override
+    public GitCommandResult runCommand(@NotNull GitLineHandler handler) {
+        if (!GitFlowCommand.isAvailable()) {
+            return new GitCommandResult(false, 1, new ArrayList<String>(), new ArrayList<String>(List.of(
+                    "Gitflow Navigator cannot run 'git flow': this IDE build does not expose the required",
+                    "Git command API. Please update the plugin to a newer version.")));
+        }
+        return super.runCommand(handler);
+    }
 
     private void addOptionsCommand(GitLineHandler h, Project project, String optionId){
         HashMap<String,String> optionMap = GitflowOptionsFactory.getOptionById(optionId);
@@ -71,10 +67,10 @@ public class GitflowImpl extends GitImpl implements Gitflow {
 
         GitLineHandler h;
         if (initOptions.isUseDefaults() || next) {
-            h = new GitLineHandler(project, repository.getRoot(), GitflowCommand());
+            h = new GitLineHandler(project, repository.getRoot(), flowCommand());
         } else {
             h = new GitInitLineHandler(initOptions, project,
-                    repository.getRoot(), GitflowCommand());
+                    repository.getRoot(), flowCommand());
         }
 
         h.setSilent(false);
@@ -129,7 +125,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
                                          @NotNull String featureName,
                                          @Nullable String baseBranch,
                                          @Nullable GitLineHandlerListener... listeners) {
-        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), GitflowCommand());
+        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), flowCommand());
         h.setSilent(false);
 
         h.addParameters("feature");
@@ -152,7 +148,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
     public GitCommandResult finishFeature(@NotNull GitRepository repository,
                                           @NotNull String featureName,
                                           @Nullable GitLineHandlerListener... listeners) {
-        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), GitflowCommand());
+        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), flowCommand());
 
         setUrl(h, repository);
         h.setSilent(false);
@@ -181,7 +177,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
     public GitCommandResult publishFeature(@NotNull GitRepository repository,
                                            @NotNull String featureName,
                                            @Nullable GitLineHandlerListener... listeners) {
-        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), GitflowCommand());
+        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), flowCommand());
         setUrl(h, repository);
         h.setSilent(false);
 
@@ -202,7 +198,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
                                         @NotNull String featureName,
                                         @NotNull GitRemote remote,
                                         @Nullable GitLineHandlerListener... listeners) {
-        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), GitflowCommand());
+        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), flowCommand());
         setUrl(h, repository);
         h.setSilent(false);
         h.addParameters("feature");
@@ -220,7 +216,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
                                          @NotNull String featureName,
                                          @NotNull GitRemote remote,
                                          @Nullable GitLineHandlerListener... listeners) {
-        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), GitflowCommand());
+        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), flowCommand());
         setUrl(h, repository);
         h.setSilent(false);
         h.addParameters("feature");
@@ -239,7 +235,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
     public GitCommandResult startRelease(@NotNull GitRepository repository,
                                          @NotNull String releaseName,
                                          @Nullable GitLineHandlerListener... listeners) {
-        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), GitflowCommand());
+        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), flowCommand());
         h.setSilent(false);
 
         h.addParameters("release");
@@ -259,7 +255,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
                                           @NotNull String releaseName,
                                           @NotNull String tagMessage,
                                           @Nullable GitLineHandlerListener... listeners) {
-        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), GitflowCommand());
+        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), flowCommand());
         setUrl(h, repository);
         h.setSilent(false);
 
@@ -294,7 +290,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
     public GitCommandResult publishRelease(@NotNull GitRepository repository,
                                            @NotNull String releaseName,
                                            @Nullable GitLineHandlerListener... listeners) {
-        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), GitflowCommand());
+        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), flowCommand());
         setUrl(h, repository);
 
         h.setSilent(false);
@@ -312,7 +308,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
     public GitCommandResult trackRelease(@NotNull GitRepository repository,
                                          @NotNull String releaseName,
                                          @Nullable GitLineHandlerListener... listeners) {
-        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), GitflowCommand());
+        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), flowCommand());
         setUrl(h, repository);
         h.setSilent(false);
 
@@ -333,7 +329,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
                                         @NotNull String hotfixName,
                                         @Nullable String baseBranch,
                                         @Nullable GitLineHandlerListener... listeners) {
-        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), GitflowCommand());
+        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), flowCommand());
         h.setSilent(false);
 
         h.addParameters("hotfix");
@@ -357,7 +353,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
                                          @NotNull String hotfixName,
                                          @NotNull String tagMessage,
                                          @Nullable GitLineHandlerListener... listeners) {
-        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), GitflowCommand());
+        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), flowCommand());
         setUrl(h, repository);
         h.setSilent(false);
 
@@ -388,7 +384,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
     public GitCommandResult publishHotfix(@NotNull GitRepository repository,
                                           @NotNull String hotfixName,
                                           @Nullable GitLineHandlerListener... listeners) {
-        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), GitflowCommand());
+        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), flowCommand());
         setUrl(h, repository);
 
         h.setSilent(false);
@@ -418,7 +414,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
                                          @NotNull String bugfixName,
                                          @Nullable String baseBranch,
                                          @Nullable GitLineHandlerListener... listeners) {
-        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), GitflowCommand());
+        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), flowCommand());
         h.setSilent(false);
 
         h.addParameters("bugfix");
@@ -441,7 +437,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
     public GitCommandResult finishBugfix(@NotNull GitRepository repository,
                                           @NotNull String bugfixName,
                                           @Nullable GitLineHandlerListener... listeners) {
-        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), GitflowCommand());
+        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), flowCommand());
 
         setUrl(h, repository);
         h.setSilent(false);
@@ -468,7 +464,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
     public GitCommandResult publishBugfix(@NotNull GitRepository repository,
                                            @NotNull String bugfixName,
                                            @Nullable GitLineHandlerListener... listeners) {
-        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), GitflowCommand());
+        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), flowCommand());
         setUrl(h, repository);
         h.setSilent(false);
 
@@ -489,7 +485,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
                                         @NotNull String bugfixName,
                                         @NotNull GitRemote remote,
                                         @Nullable GitLineHandlerListener... listeners) {
-        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), GitflowCommand());
+        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), flowCommand());
         setUrl(h, repository);
         h.setSilent(false);
         h.addParameters("bugfix");
@@ -507,7 +503,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
                                          @NotNull String bugfixName,
                                          @NotNull GitRemote remote,
                                          @Nullable GitLineHandlerListener... listeners) {
-        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), GitflowCommand());
+        final GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), flowCommand());
         setUrl(h, repository);
         h.setSilent(false);
         h.addParameters("bugfix");
@@ -522,7 +518,7 @@ public class GitflowImpl extends GitImpl implements Gitflow {
 
     @Override
     public GitCommandResult version(@NotNull Project project, GitLineHandlerListener... listeners) {
-        final GitLineHandler h = new GitLineHandler(project, new File(project.getBasePath()), GitflowCommand());
+        final GitLineHandler h = new GitLineHandler(project, new File(project.getBasePath()), flowCommand());
 
         h.addParameters("version");
 

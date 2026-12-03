@@ -1,41 +1,47 @@
 package gitflow;
 
-import com.intellij.ide.util.PropertiesComponent;
 import com.intellij.openapi.options.Configurable;
 import com.intellij.openapi.options.ConfigurationException;
 import com.intellij.openapi.project.Project;
+import gitflow.settings.GitflowSettings;
 import gitflow.ui.GitflowOptionsForm;
 import org.jetbrains.annotations.Nullable;
 
 import javax.swing.*;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 /**
+ * Settings page for Gitflow Navigator.
+ *
+ * <p>All values are read from and written to {@link GitflowSettings} (project-level state) through
+ * a single pair of accessors, so the form, the "Apply" button and the command builder can never
+ * disagree about which key holds a value.</p>
+ *
  * @author Andreas Vogler (Andreas.Vogler@geneon.de)
  * @author Opher Vishnia (opherv@gmail.com)
  */
 public class GitflowConfigurable implements Configurable {
 
-    Project project;
-    GitflowOptionsForm gitflowOptionsForm;
-    PropertiesComponent propertiesComponent;
-    Map<Enum<GitflowOptionsFactory.TYPE>, ArrayList<Map<String,String>>> gitflowOptions;
-    Map<String, String> optionDefaults;
+    private final Project project;
+    private final GitflowSettings settings;
+    private final Map<Enum<GitflowOptionsFactory.TYPE>, ArrayList<Map<String, String>>> gitflowOptions;
 
-    static GitflowConfigurable instance;
+    private GitflowOptionsForm gitflowOptionsForm;
 
     public GitflowConfigurable(Project project) {
-        gitflowOptions = GitflowOptionsFactory.getOptions();
-        propertiesComponent = PropertiesComponent.getInstance(project);
-        optionDefaults = new HashMap<String, String>();
         this.project = project;
-        instance = this;
+        this.settings = GitflowSettings.getInstance(project);
+        this.gitflowOptions = GitflowOptionsFactory.getOptions();
     }
 
-    static public GitflowConfigurable getInstance(){
-        return instance;
+    public static boolean isOptionActive(Project project, String optionId) {
+        return GitflowSettings.getInstance(project).isActive(optionId);
+    }
+
+    public static String getOptionTextString(Project project, String optionId) {
+        return GitflowSettings.getInstance(project).getText(optionId);
     }
 
     @Override
@@ -56,87 +62,59 @@ public class GitflowConfigurable implements Configurable {
         return gitflowOptionsForm.getContentPane();
     }
 
-    public static boolean isOptionActive(Project project, String optionId){
-        return PropertiesComponent.getInstance(project).getBoolean(optionId+"_active");
-    }
-
-    public static String getOptionTextString (Project project, String optionId){
-        String retValue = PropertiesComponent.getInstance(project).getValue(optionId+"_text");
-        if (retValue == null){
-            retValue = DefaultOptions.getOption(optionId);
-        }
-        return retValue;
-    }
-
     @Override
     public boolean isModified() {
-        // iterate over branch types (feature/release/hotfix/bugfix)
-        for (GitflowOptionsFactory.TYPE type: GitflowOptionsFactory.TYPE.values()) {
+        if (gitflowOptionsForm == null) {
+            return false;
+        }
+        for (Enum<GitflowOptionsFactory.TYPE> type : GitflowOptionsFactory.TYPE.values()) {
             for (Map<String, String> optionMap : gitflowOptions.get(type)) {
                 String optionId = GitflowOptionsFactory.getOptionId(type, optionMap.get("key"));
 
-                boolean isOptionActiveInForm = gitflowOptionsForm.isOptionActive(optionId);
-                boolean savedOptionIsActive = propertiesComponent.getBoolean(optionId+"_active");
-
-                if (isOptionActiveInForm != savedOptionIsActive) return true;
-
-                // option has text value
-                if (optionMap.get("inputText") != null){
-                    String textInForm = gitflowOptionsForm.getOptionText(optionId);
-                    String savedOptionText = propertiesComponent.getValue(optionId+"text");
-                    if (textInForm.equals(savedOptionText) == false){
-                        return true;
-                    }
+                if (gitflowOptionsForm.isOptionActive(optionId) != settings.isActive(optionId)) {
+                    return true;
                 }
 
+                if (optionMap.get("inputText") != null
+                        && !Objects.equals(gitflowOptionsForm.getOptionText(optionId), settings.getText(optionId))) {
+                    return true;
+                }
             }
         }
-
         return false;
     }
 
     @Override
     public void apply() throws ConfigurationException {
-        // iterate over branch types (feature/release/hotfix/bugfix)
-        for (GitflowOptionsFactory.TYPE type: GitflowOptionsFactory.TYPE.values()) {
+        for (Enum<GitflowOptionsFactory.TYPE> type : GitflowOptionsFactory.TYPE.values()) {
             for (Map<String, String> optionMap : gitflowOptions.get(type)) {
                 String optionId = GitflowOptionsFactory.getOptionId(type, optionMap.get("key"));
 
-                // set isActive value
-                propertiesComponent.setValue(optionId+"_active",  gitflowOptionsForm.isOptionActive(optionId));
+                settings.setActive(optionId, gitflowOptionsForm.isOptionActive(optionId));
 
-                // set text value, if relevant
-                if (optionMap.get("inputText") != null){
-                    propertiesComponent.setValue(optionId+"_text",  gitflowOptionsForm.getOptionText(optionId));
+                if (optionMap.get("inputText") != null) {
+                    settings.setText(optionId, gitflowOptionsForm.getOptionText(optionId));
                 }
-
             }
         }
-
     }
 
     @Override
     public void reset() {
-        // iterate over branch types (feature/release/hotfix/bugfix)
-        for (GitflowOptionsFactory.TYPE type: GitflowOptionsFactory.TYPE.values()) {
+        if (gitflowOptionsForm == null) {
+            return;
+        }
+        for (Enum<GitflowOptionsFactory.TYPE> type : GitflowOptionsFactory.TYPE.values()) {
             for (Map<String, String> optionMap : gitflowOptions.get(type)) {
                 String optionId = GitflowOptionsFactory.getOptionId(type, optionMap.get("key"));
-                boolean savedOptionIsActive = propertiesComponent.getBoolean(optionId+"_active");
-                gitflowOptionsForm.setOptionActive(optionId, savedOptionIsActive);
 
-                // option has text value
-                if (optionMap.get("inputText") != null){
-                    String textInForm = gitflowOptionsForm.getOptionText(optionId);
-                    String savedOptionText = propertiesComponent.getValue(optionId+"text");
-                    if (savedOptionText == null){
-                        gitflowOptionsForm.setOptionText(optionId, optionMap.get("inputText"));
-                    }
-                    else{
-                        gitflowOptionsForm.setOptionText(optionId, savedOptionText);
-                    }
+                gitflowOptionsForm.setOptionActive(optionId, settings.isActive(optionId));
 
+                if (optionMap.get("inputText") != null) {
+                    String value = settings.getText(optionId);
+                    gitflowOptionsForm.setOptionText(optionId,
+                            value != null ? value : optionMap.get("inputText"));
                 }
-
             }
         }
         gitflowOptionsForm.updateFormDisabledStatus();
@@ -146,5 +124,4 @@ public class GitflowConfigurable implements Configurable {
     public void disposeUIResources() {
         gitflowOptionsForm = null;
     }
-
 }

@@ -6,7 +6,7 @@ plugins {
 }
 
 group = 'com.borisovcode.gitflow'
-version = '1.0.5'
+version = '1.1.0'
 
 repositories {
     mavenCentral()
@@ -79,7 +79,7 @@ intellijPlatform {
     pluginConfiguration {
         id = 'com.borisovcode.gitflow.navigator'
         name = 'Gitflow Navigator'
-        version = '1.0.5'
+        version = '1.1.0'
         description = "Gitflow Navigator - a Git Flow UI for JetBrains IDEs (IntelliJ IDEA, WebStorm, PyCharm). A maintained fork of Git Flow Integration supporting git-flow AVH and git-flow-next."
 
         vendor {
@@ -94,6 +94,13 @@ intellijPlatform {
         }
 
         changeNotes = """
+
+      <H2>Changelog for 1.1.0</H2>
+      <ul>
+        <li>Settings are now stored in .idea/gitflowNavigator.xml, so they can be shared with the team; existing values are migrated automatically</li>
+        <li>Fix: the Apply button stayed enabled and custom tag messages appeared to reset after reopening the settings</li>
+        <li>The "git flow" command is created once and cached, with a readable error if a future IDE build changes the Git command API</li>
+      </ul>
 
       <H2>Changelog for 1.0.5</H2>
       <ul>

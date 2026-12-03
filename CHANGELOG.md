@@ -6,6 +6,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-03
+
+### Added
+- New unit tests for the legacy settings migration (5 tests, 23 in total).
+
+### Changed
+- Plugin options are stored per project in `.idea/gitflowNavigator.xml` instead of
+  `workspace.xml`: the configuration is now shared through the repository and
+  survives project re-import. Values from older versions are migrated
+  automatically the first time a project is opened.
+- The `git flow` command is created once and cached in `GitFlowCommand` instead
+  of being re-created through reflection on every operation. If a future IDE
+  build stops exposing the command, the plugin reports a readable error instead
+  of failing with a `NullPointerException` and a stack trace.
+
+### Fixed
+- Custom tag and hotfix messages looked reset after reopening the settings
+  dialog: values were written under `<option>_text` but read from
+  `<option>text`. Both the settings page and the command builder now use the
+  same accessors.
+- The **Apply** button stayed enabled after saving because of the same key
+  mismatch.
+
 ## [1.0.5] - 2026-11-15
 
 ### Changed
@@ -83,7 +106,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Based on *Git Flow Integration* by Opher Vishnia and contributors
   (Apache License 2.0). See [NOTICE](NOTICE).
 
-[Unreleased]: https://github.com/borisovcode/gitflow-navigator/compare/v1.0.5...HEAD
+[Unreleased]: https://github.com/borisovcode/gitflow-navigator/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/borisovcode/gitflow-navigator/compare/v1.0.5...v1.1.0
 [1.0.5]: https://github.com/borisovcode/gitflow-navigator/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/borisovcode/gitflow-navigator/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/borisovcode/gitflow-navigator/compare/v1.0.2...v1.0.3
