@@ -47,6 +47,10 @@ public class FinishBugfixAction extends AbstractBranchAction {
                 bugfixName = gitflowConfigUtil.getBugfixNameFromBranch(currentBranchName);
             }
 
+            if (!confirmFinish("Bugfix", branchUtil.getPrefixBugfix() + bugfixName, null,
+                    isKeepBranchEnabled("Bugfix"))) {
+                return;
+            }
             this.runAction(myProject, bugfixName);
         }
 
@@ -57,6 +61,7 @@ public class FinishBugfixAction extends AbstractBranchAction {
 
         final GitflowErrorsListener errorLineHandler = new GitflowErrorsListener(myProject);
         final FinishBugfixAction that = this;
+        final String finishedTip = myRepo.getCurrentRevision();
 
         GitflowConfigUtil gitflowConfigUtil = GitflowConfigUtil.getInstance(project, myRepo);
 
@@ -70,6 +75,7 @@ public class FinishBugfixAction extends AbstractBranchAction {
 
                 if (result.success()) {
                     String finishedBugfixMessage = String.format("The bugfix branch '%s%s' was merged into '%s'", branchUtil.getPrefixBugfix(), bugfixName, baseBranch);
+                    rememberFinishedBranch(branchUtil.getPrefixBugfix() + bugfixName, finishedTip);
                     NotifyUtil.notifySuccess(myProject, bugfixName, finishedBugfixMessage);
                 }
                 else if(errorLineHandler.hasMergeError){

@@ -6,6 +6,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-03
+
+### Added
+- A **Branches** submenu in the Gitflow Navigator menu (and in the status bar
+  widget popup) that lists the existing feature, release, hotfix and bugfix
+  branches. Selecting a branch checks it out.
+- A confirmation preview before every **finish**: it names the target branches,
+  the tag that will be created and whether the source branch will be deleted.
+- **Advanced → Restore Finished Branch**: re-creates a branch deleted by a
+  previous finish at the commit it pointed to. History is never rewritten. The
+  last ten finishes are remembered in `.idea/gitflowNavigatorHistory.xml`.
+- Unit tests for the preview text and the finish history (43 tests in total).
+
 ## [1.2.1] - 2026-12-03
 
 ### Fixed
@@ -136,7 +149,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Based on *Git Flow Integration* by Opher Vishnia and contributors
   (Apache License 2.0). See [NOTICE](NOTICE).
 
-[Unreleased]: https://github.com/borisovcode/gitflow-navigator/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/borisovcode/gitflow-navigator/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/borisovcode/gitflow-navigator/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/borisovcode/gitflow-navigator/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/borisovcode/gitflow-navigator/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/borisovcode/gitflow-navigator/compare/v1.0.5...v1.1.0

@@ -46,6 +46,15 @@ public class FinishHotfixAction extends AbstractBranchAction {
                 tagMessage = Messages.showInputDialog(myProject, "Enter the tag message:", "Finish Hotfix", Messages.getQuestionIcon(), tagMessageTemplate, null);
             }
 
+            if (tagMessage == null) {
+                return;
+            }
+            final String tagName = GitflowConfigurable.isOptionActive(myProject, "HOTFIX_dontTag")
+                    ? null : hotfixName;
+            if (!confirmFinish("Hotfix", branchUtil.getPrefixHotfix() + hotfixName, tagName,
+                    isKeepBranchEnabled("Hotfix"))) {
+                return;
+            }
             this.runAction(e.getProject(), hotfixName, tagMessage);
 
         }
@@ -56,6 +65,7 @@ public class FinishHotfixAction extends AbstractBranchAction {
         super.runAction(project, null, hotfixName, null);
 
         final GitflowErrorsListener errorLineHandler = new GitflowErrorsListener(myProject);
+        final String finishedTip = myRepo.getCurrentRevision();
 
         if (tagMessage!=null){
             new Task.Backgroundable(myProject,"Finishing hotfix "+hotfixName,false){
@@ -65,6 +75,7 @@ public class FinishHotfixAction extends AbstractBranchAction {
 
                     if (result.success()) {
                         String finishedHotfixMessage = String.format("The hotfix branch '%s%s' was merged into '%s' and '%s'", branchUtil.getPrefixHotfix(), hotfixName, branchUtil.getBranchnameDevelop(), branchUtil.getBranchnameMaster());
+                        rememberFinishedBranch(branchUtil.getPrefixHotfix() + hotfixName, finishedTip);
                         NotifyUtil.notifySuccess(myProject, hotfixName, finishedHotfixMessage);
                     }
                     else {

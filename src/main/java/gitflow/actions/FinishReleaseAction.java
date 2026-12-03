@@ -70,6 +70,15 @@ public class FinishReleaseAction extends AbstractBranchAction {
 
         if (!cancelAction) {
 
+            final String versionTagPrefix = gitflowConfigUtil.versiontagPrefix == null ? "" : gitflowConfigUtil.versiontagPrefix;
+            final String tagName = GitflowConfigurable.isOptionActive(myProject, "RELEASE_dontTag")
+                    ? null : versionTagPrefix + releaseName;
+            if (!confirmFinish("Release", branchUtil.getPrefixRelease() + releaseName, tagName,
+                    isKeepBranchEnabled("Release"))) {
+                return;
+            }
+
+            final String finishedTip = myRepo.getCurrentRevision();
             new Task.Backgroundable(myProject, "Finishing release " + releaseName, false) {
                 @Override
                 public void run(@NotNull ProgressIndicator indicator) {
@@ -77,6 +86,7 @@ public class FinishReleaseAction extends AbstractBranchAction {
 
                     if (result.success()) {
                         String finishedReleaseMessage = String.format("The release branch '%s%s' was merged into '%s' and '%s'", branchUtil.getPrefixRelease(), releaseName, branchUtil.getBranchnameDevelop(), branchUtil.getBranchnameMaster());
+                        rememberFinishedBranch(branchUtil.getPrefixRelease() + releaseName, finishedTip);
                         NotifyUtil.notifySuccess(myProject, releaseName, finishedReleaseMessage);
                     } else if (errorLineHandler.hasMergeError) {
                         // (merge errors are handled in the onSuccess handler)

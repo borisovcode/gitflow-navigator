@@ -6,7 +6,7 @@ plugins {
 }
 
 group = 'com.borisovcode.gitflow'
-version = '1.2.1'
+version = '1.3.0'
 
 repositories {
     mavenCentral()
@@ -79,7 +79,7 @@ intellijPlatform {
     pluginConfiguration {
         id = 'com.borisovcode.gitflow.navigator'
         name = 'Gitflow Navigator'
-        version = '1.2.1'
+        version = '1.3.0'
         description = "Gitflow Navigator - a Git Flow UI for JetBrains IDEs (IntelliJ IDEA, WebStorm, PyCharm). A maintained fork of Git Flow Integration supporting git-flow AVH and git-flow-next."
 
         vendor {
@@ -94,6 +94,13 @@ intellijPlatform {
         }
 
         changeNotes = """
+
+      <H2>Changelog for 1.3.0</H2>
+      <ul>
+        <li>New "Branches" menu listing existing feature, release, hotfix and bugfix branches - click to switch</li>
+        <li>Finish now shows a preview: which branches will be merged, which tag will be created and whether the branch will be deleted</li>
+        <li>Advanced -> Restore Finished Branch re-creates a branch deleted by finish, at the commit it pointed to</li>
+      </ul>
 
       <H2>Changelog for 1.2.1</H2>
       <ul>

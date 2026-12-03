@@ -61,6 +61,10 @@ class RepoActions extends BranchActionGroup implements PopupElementWithAdditiona
         actionList.add(new FinishHotfixAction(myRepo));
         actionList.add(new PublishHotfixAction(myRepo));
 
+        //EXISTING BRANCHES
+        actionList.add(new Separator("Branches"));
+        actionList.add(new GitflowBranchesGroup(myRepo));
+
         if (includeAdvanced) {
             actionList.add(new Separator("Advanced"));
 
@@ -69,7 +73,8 @@ class RepoActions extends BranchActionGroup implements PopupElementWithAdditiona
                 @Override
                 public AnAction[] getChildren(@Nullable AnActionEvent anActionEvent) {
                     AnAction initRepoAction = new ReInitRepoAction(myRepo);
-                    return new AnAction[] { initRepoAction };
+                    AnAction restoreBranchGroup = new RestoreBranchGroup(myRepo);
+                    return new AnAction[] { initRepoAction, restoreBranchGroup };
                 }
             });
         }

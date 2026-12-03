@@ -47,6 +47,10 @@ public class FinishFeatureAction extends AbstractBranchAction {
                 featureName = gitflowConfigUtil.getFeatureNameFromBranch(currentBranchName);
             }
 
+            if (!confirmFinish("Feature", branchUtil.getPrefixFeature() + featureName, null,
+                    isKeepBranchEnabled("Feature"))) {
+                return;
+            }
             this.runAction(myProject, featureName);
         }
 
@@ -57,6 +61,7 @@ public class FinishFeatureAction extends AbstractBranchAction {
 
         final GitflowErrorsListener errorLineHandler = new GitflowErrorsListener(myProject);
         final FinishFeatureAction that = this;
+        final String finishedTip = myRepo.getCurrentRevision();
 
         //get the base branch for this feature
         GitflowConfigUtil gitflowConfigUtil = GitflowConfigUtil.getInstance(project, myRepo);
@@ -70,6 +75,7 @@ public class FinishFeatureAction extends AbstractBranchAction {
 
                 if (result.success()) {
                     String finishedFeatureMessage = String.format("The feature branch '%s%s' was merged into '%s'", branchUtil.getPrefixFeature(), featureName, baseBranch);
+                    rememberFinishedBranch(branchUtil.getPrefixFeature() + featureName, finishedTip);
                     NotifyUtil.notifySuccess(myProject, featureName, finishedFeatureMessage);
                 }
                 else if(errorLineHandler.hasMergeError){
