@@ -6,7 +6,7 @@ plugins {
 }
 
 group = 'com.borisovcode.gitflow'
-version = '1.2.0'
+version = '1.2.1'
 
 repositories {
     mavenCentral()
@@ -79,7 +79,7 @@ intellijPlatform {
     pluginConfiguration {
         id = 'com.borisovcode.gitflow.navigator'
         name = 'Gitflow Navigator'
-        version = '1.2.0'
+        version = '1.2.1'
         description = "Gitflow Navigator - a Git Flow UI for JetBrains IDEs (IntelliJ IDEA, WebStorm, PyCharm). A maintained fork of Git Flow Integration supporting git-flow AVH and git-flow-next."
 
         vendor {
@@ -94,6 +94,11 @@ intellijPlatform {
         }
 
         changeNotes = """
+
+      <H2>Changelog for 1.2.1</H2>
+      <ul>
+        <li>Installation: the custom repository index is now served from the repository (docs/updatePlugins.xml), because GitHub release assets are attachments and cannot be read by the IDE</li>
+      </ul>
 
       <H2>Changelog for 1.2.0</H2>
       <ul>

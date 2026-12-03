@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-03
+
+### Fixed
+- The custom plugin repository URL could not be read by the IDE: GitHub serves
+  release assets with `Content-Disposition: attachment`, so the index is now
+  published from `docs/updatePlugins.xml` on `main`. The release workflow keeps
+  that file in sync with every tag.
+
 ## [1.2.0] - 2026-12-03
 
 ### Added
@@ -128,7 +136,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Based on *Git Flow Integration* by Opher Vishnia and contributors
   (Apache License 2.0). See [NOTICE](NOTICE).
 
-[Unreleased]: https://github.com/borisovcode/gitflow-navigator/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/borisovcode/gitflow-navigator/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/borisovcode/gitflow-navigator/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/borisovcode/gitflow-navigator/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/borisovcode/gitflow-navigator/compare/v1.0.5...v1.1.0
 [1.0.5]: https://github.com/borisovcode/gitflow-navigator/compare/v1.0.4...v1.0.5
