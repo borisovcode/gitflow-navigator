@@ -67,6 +67,8 @@ The plugin covers init/feature/release/hotfix/bugfix and relies on the installed
 
 Issues and pull requests are welcome at
 [https://github.com/borisovcode/gitflow-navigator](https://github.com/borisovcode/gitflow-navigator).
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) first: this is an English-first
+project and all code, comments, commits and documentation are written in English.
 
 ## License
 
