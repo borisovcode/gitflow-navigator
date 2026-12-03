@@ -1,6 +1,6 @@
 # Marketplace upload sheet
 
-Everything needed to fill the **Upload plugin** form for **Gitflow Navigator 1.0.4**.
+Everything needed to fill the **Upload plugin** form for **Gitflow Navigator 1.3.0**.
 
 > The Marketplace token is **not** stored in this repository and must never be
 > committed. Revoke and reissue it in your JetBrains Account after publishing.
@@ -9,15 +9,14 @@ Everything needed to fill the **Upload plugin** form for **Gitflow Navigator 1.0
 
 | Property | Value |
 | --- | --- |
-| File | `build/distributions/gitflow-navigator-1.0.4.zip` |
-| Size | 150 913 bytes (148 KB) |
-| SHA-256 | `a97e55a313a16cf4feac24c777bcfcadaaafddb93f9613d34e76748574d591ae` |
+| File | `build/distributions/gitflow-navigator-1.3.0.zip` |
+| Size | 187 953 bytes (184 KB) |
+| SHA-256 | `b74f86782735b92fcd5f6a93764459b661f714abcbb064cd95e1cdb75a1be613` |
 | Plugin ID | `com.borisovcode.gitflow.navigator` |
-| Version | `1.0.4` |
+| Version | `1.3.0` |
 | `since-build` | `262` (2026.2) |
 | `until-build` | none (no upper bound) |
 | Depends on | `com.intellij.modules.vcs`, `com.intellij.tasks`, `Git4Idea` |
-| Actions registered | 18 |
 
 ## Form fields
 
@@ -27,6 +26,7 @@ Everything needed to fill the **Upload plugin** form for **Gitflow Navigator 1.0
 | Plugin ID | `com.borisovcode.gitflow.navigator` |
 | Vendor | `BORISOVCODE` |
 | Vendor URL | `https://github.com/borisovcode` |
+| Plugin for | **IntelliJ-based IDEs** |
 | Category | **Version Control** |
 | Tags | `git`, `git-flow`, `gitflow`, `branching`, `workflow`, `vcs` |
 | License | **Apache 2.0** (open source) |
@@ -35,18 +35,24 @@ Everything needed to fill the **Upload plugin** form for **Gitflow Navigator 1.0
 | Pricing | **Free** |
 | Release channel | **Stable** (do not mark as EAP) |
 | Hidden | off |
-| Icon | `docs/marketplace/icon-512.png` (also ships `pluginIcon.svg` + `pluginIcon_dark.svg`) |
+| Ads | off |
+| Vendor status | **Non-trader** (personal open-source project) |
+| Icon | `docs/marketplace/icon-512.png` |
 | Screenshots | `docs/marketplace/screenshots/01-menu.png`, `02-start-feature.png`, `03-options.png` |
-| Description | [`DESCRIPTION.md`](DESCRIPTION.md) — 4 411 characters |
+| Description | [`DESCRIPTION.md`](DESCRIPTION.md) |
 
-## What's new (release notes for 1.0.4)
+## What's new (release notes for 1.3.0)
 
 ```text
-New plugin icon: two branches (blue and teal) merging into one node, with a
-< = > code tag in the centre, on a navy tile. Matching dark-theme icon.
+Branches submenu: see the existing feature/release/hotfix/bugfix branches and
+switch to one with a click.
+Finish preview: the plugin shows the branches it will merge, the tag it will
+create and whether the source branch will be deleted.
+Advanced -> Restore Finished Branch: re-creates a branch deleted by finish at
+the commit it pointed to, without rewriting history.
 ```
 
-## Screenshot URLs (already public, return HTTP 200)
+## Screenshot URLs (public, return HTTP 200)
 
 ```text
 https://raw.githubusercontent.com/borisovcode/gitflow-navigator/main/docs/marketplace/screenshots/01-menu.png
@@ -58,19 +64,20 @@ https://raw.githubusercontent.com/borisovcode/gitflow-navigator/main/docs/market
 
 - [ ] Logged in to https://plugins.jetbrains.com with the JetBrains Account
 - [ ] Email of the account is verified
-- [ ] Vendor profile **BORISOVCODE** selected or created
+- [ ] Vendor profile **BORISOVCODE** selected
 - [ ] Developer Agreement accepted
-- [ ] ZIP uploaded (148 KB, well under the 400 MB limit)
+- [ ] ZIP uploaded (184 KB, well under the 400 MB limit)
 - [ ] Description pasted from [`DESCRIPTION.md`](DESCRIPTION.md)
-- [ ] Tags and category set (they drive search filters)
-- [ ] License **Apache 2.0** + source code URL filled (required for OSS)
+- [ ] Tags and category set
+- [ ] License **Apache 2.0** + source code URL filled
 - [ ] Icon and three screenshots attached
-- [ ] Hidden flag unchecked, channel **Stable**
+- [ ] Hidden off, channel **Stable**, ads off
+- [ ] Trader status declared as **Non-trader**
 - [ ] Submitted for moderation (usually 1–2 business days)
 
 ## After approval
 
 - Listing: `https://plugins.jetbrains.com/plugin/<number>/gitflow-navigator`
-- Users install it from **Settings → Plugins → Marketplace** — the custom
-  repository URL is no longer needed.
+- Users install it from **Settings → Plugins → Marketplace**; the custom
+  repository (`docs/updatePlugins.xml`) is only needed for users who prefer it.
 - Updates: same **Upload plugin** form → pick the existing plugin → upload the new ZIP.

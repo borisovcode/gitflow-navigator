@@ -12,11 +12,28 @@ extended to support both major git-flow CLI implementations.
 
 - **All four branch types** — feature, release, hotfix and bugfix: start, finish,
   publish and track, from *Git → Gitflow Navigator* or the status bar widget.
+- **Branch list** — the *Branches* submenu shows the git-flow branches that already
+  exist and switches to one with a single click.
 - **Status bar widget** shows whether the current repository is git-flow enabled
   and gives one-click access to every operation.
+- **Finish preview** — before a finish the plugin states exactly what will happen:
+  which branches will be merged, which tag will be created and whether the source
+  branch will be deleted.
+- **Restore a finished branch** — *Advanced → Restore Finished Branch* re-creates a
+  branch deleted by a previous finish at the commit it pointed to. History is never
+  rewritten.
+- **Safety checks** — an operation is refused, with an explanation, while a merge,
+  rebase or revert is in progress, on a detached HEAD, when publishing without a
+  remote, or when finishing with uncommitted changes.
+- **One operation at a time** — a second git-flow command on the same repository is
+  rejected instead of running concurrently.
+- **Readable errors** — CLI output is translated into actionable messages (missing
+  CLI, uninitialised repository, unsupported version, merge conflicts, dirty tree,
+  existing branch, missing remote, authentication failures).
 - **Options per branch type** — fetch from origin on start, push on finish, keep
-  local/remote branches, keep the branch after finishing, no-ff merges, custom
-  tag messages, "don't tag" releases and hotfixes.
+  local/remote branches, keep the branch after finishing, no-ff merges, custom tag
+  messages, "don't tag" releases and hotfixes. Options are stored in
+  `.idea/gitflowNavigator.xml`, so a team shares them through the repository.
 - **Task integration** — start and finish a git-flow branch together with an IDE task.
 - **Two CLI implementations supported:**
   - [git-flow AVH](https://github.com/petervanderdoes/gitflow-avh) (the classic one);
@@ -26,7 +43,7 @@ extended to support both major git-flow CLI implementations.
   `gitflow.branch.*` model, so existing repositories work without re-initialisation.
 - **Correct per-CLI flags** — the options dialog shows the canonical `--fetch` and
   `--push` flags and translates them to `-F` / `-p` where a CLI requires it.
-- **Non-interactive initialisation** — “Initialize Gitflow Repository” passes the
+- **Non-interactive initialisation** — "Initialize Gitflow Repository" passes the
   branch names as flags, so it works with both CLIs in the IDE console.
 
 ## Supported IDEs
