@@ -30,7 +30,8 @@ git-flow CLI implementations.
 - PyCharm 2026.2 / 2026.3
 - Any other IntelliJ Platform 2026.2+ IDE that bundles Git4Idea and the Tasks plugin.
 
-`since-build=262`; no upper build bound.
+`since-build=262`; no upper build bound. The compatibility matrix is in
+[`docs/COMPATIBILITY.md`](COMPATIBILITY.md).
 
 ## Requirements
 
@@ -53,6 +54,18 @@ A `git flow` CLI must be installed and available on `PATH`:
 > avoid duplicate menu entries. Both plugins can coexist technically, but the
 > menus would be duplicated.
 
+## Migrating from Git Flow Integration
+
+1. Install **Gitflow Navigator** from the Marketplace (or from disk).
+2. Uninstall or disable the original **Git Flow Integration** plugin.
+3. Open the project: an existing git-flow repository is detected automatically,
+   including one initialised with git-flow AVH.
+4. Check the options once: settings live in `.idea/gitflowNavigator.xml` and are
+   migrated from the original plugin's workspace settings on first launch.
+5. Use **Git → Gitflow Navigator** or the **Gitflow** status bar widget.
+
+If the status bar says *"no gitflow"*, run `git flow init -f` once.
+
 ## Usage
 
 1. Open a Git repository.
@@ -60,6 +73,12 @@ A `git flow` CLI must be installed and available on `PATH`:
    Initialize Gitflow Repository…**.
 3. Use the **Gitflow Navigator** menu or the status bar widget to start/finish
    features, releases, hotfixes and bugfixes.
+
+## More from BORISOVCODE
+
+- [opencode-open-in](https://github.com/borisovcode/opencode-open-in) — OpenCode
+  Desktop plugin that opens the project, files at their line, terminals and Git
+  links in your editor. Remote-SSH and custom editors included.
 
 ## Credits
 

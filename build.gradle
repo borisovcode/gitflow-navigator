@@ -18,10 +18,18 @@ repositories {
 
 dependencies {
     intellijPlatform {
-        // Target WebStorm 2026.2.3 (build 262.*).
-        // Git4Idea and the Tasks plugin are bundled with WebStorm and PyCharm,
-        // which makes WebStorm the smallest common denominator for both IDEs.
-        webstorm('2026.2.3')
+        // CI downloads the pinned platform. When JetBrains downloads are unavailable
+        // (for example because of regional restrictions), build against the WebStorm
+        // installed by JetBrains Toolbox instead.
+        def localWebStorm = file("${System.getProperty('user.home')}/.local/share/JetBrains/Toolbox/apps/webstorm")
+        if (localWebStorm.isDirectory()) {
+            local(localWebStorm.absolutePath)
+        } else {
+            // Target WebStorm 2026.2.3 (build 262.*).
+            // Git4Idea and the Tasks plugin are bundled with WebStorm and PyCharm,
+            // which makes WebStorm the smallest common denominator for both IDEs.
+            webstorm('2026.2.3')
+        }
 
         bundledPlugin('Git4Idea')
         bundledPlugin('com.intellij.tasks')

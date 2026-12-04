@@ -1,5 +1,6 @@
 # Gitflow Navigator for JetBrains IDEs
 
+[![CI](https://github.com/borisovcode/gitflow-navigator/actions/workflows/ci.yml/badge.svg)](https://github.com/borisovcode/gitflow-navigator/actions/workflows/ci.yml)
 [![JetBrains Marketplace](https://img.shields.io/jetbrains/plugin/v/36165-gitflow-navigator.svg?label=marketplace)](https://plugins.jetbrains.com/plugin/36165-gitflow-navigator)
 [![Downloads](https://img.shields.io/jetbrains/plugin/d/36165-gitflow-navigator.svg)](https://plugins.jetbrains.com/plugin/36165-gitflow-navigator)
 
@@ -27,6 +28,31 @@ Works with both CLI implementations:
   `https://raw.githubusercontent.com/borisovcode/gitflow-navigator/main/docs/updatePlugins.xml`
 
 A `git flow` CLI (`git-flow` or `git-flow-next`) must be available on `PATH`.
+
+## Migrating from Git Flow Integration
+
+If you used the original [Git Flow Integration](https://github.com/OpherV/gitflow4idea) plugin:
+
+1. **Install Gitflow Navigator** from the Marketplace, from disk, or from the custom repository.
+2. **Uninstall or disable the original plugin.** Running both is technically possible, but the menus and status bar entries are duplicated.
+3. **Open the project.** An existing git-flow repository is detected automatically, including a repository initialised with git-flow AVH. No re-initialisation is required.
+4. **Check the options once.** Settings live in `.idea/gitflowNavigator.xml`; on
+   first launch they are migrated from the original plugin's workspace settings.
+5. Use **Git → Gitflow Navigator** or the **Gitflow** status bar widget. The branch model and workflow are the same.
+6. If the status bar says *"no gitflow"*, run `git flow init -f` in the project once.
+
+Both **git-flow AVH** and **git-flow-next** are supported; the edition is detected from `git flow version`.
+
+## Supported IDEs
+
+- IntelliJ IDEA 2026.2 / 2026.3
+- WebStorm 2026.2 / 2026.3
+- PyCharm 2026.2 / 2026.3
+- Any other IntelliJ Platform 2026.2+ IDE that bundles **Git4Idea** and the **Tasks** plugin.
+
+`since-build=262`; no upper bound. Older platform lines (2025.x and earlier) require
+a Java 21 build and a separate compatibility pass; see
+[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
 
 ## Screenshots
 
@@ -72,6 +98,12 @@ Issues and pull requests are welcome at
 [https://github.com/borisovcode/gitflow-navigator](https://github.com/borisovcode/gitflow-navigator).
 Please read [CONTRIBUTING.md](CONTRIBUTING.md) first: this is an English-first
 project and all code, comments, commits and documentation are written in English.
+
+## More from BORISOVCODE
+
+- [opencode-open-in](https://github.com/borisovcode/opencode-open-in) — OpenCode
+  Desktop plugin that opens the project, files at their line, terminals and Git
+  links in your editor. Remote-SSH and custom editors included.
 
 ## License
 

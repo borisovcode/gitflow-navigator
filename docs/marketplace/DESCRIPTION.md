@@ -55,7 +55,8 @@ extended to support both major git-flow CLI implementations.
   **Tasks** plugin.
 
 No upper build bound: `since-build=262`, updates for future platform versions are
-released as they appear.
+released as they appear. The compatibility matrix is in
+[`docs/COMPATIBILITY.md`](https://github.com/borisovcode/gitflow-navigator/blob/main/docs/COMPATIBILITY.md).
 
 ## Requirements
 
@@ -89,6 +90,25 @@ workflow when you upgrade your IDE.
 
 > If the original *Git Flow Integration* plugin is installed, uninstall it to avoid
 > duplicate menu entries.
+
+## Migrating from Git Flow Integration
+
+1. Install **Gitflow Navigator** from the Marketplace (or from disk).
+2. Uninstall or disable the original **Git Flow Integration** plugin to avoid
+   duplicate menus and status bar entries.
+3. Open the project: an existing git-flow repository is detected automatically,
+   including one initialised with git-flow AVH. No re-initialisation is needed.
+4. Check the options once: settings live in `.idea/gitflowNavigator.xml` and are
+   migrated from the original plugin's workspace settings on first launch.
+5. Use **Git → Gitflow Navigator** or the **Gitflow** status bar widget.
+
+If the status bar says *"no gitflow"*, run `git flow init -f` once in the project.
+
+## More from BORISOVCODE
+
+- [opencode-open-in](https://github.com/borisovcode/opencode-open-in) — OpenCode
+  Desktop plugin that opens the project, files at their line, terminals and Git
+  links in your editor. Remote-SSH and custom editors included.
 
 ## Credits
 
