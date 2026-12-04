@@ -1,5 +1,8 @@
 # Gitflow Navigator for JetBrains IDEs
 
+[![JetBrains Marketplace](https://img.shields.io/jetbrains/plugin/v/36165-gitflow-navigator.svg?label=marketplace)](https://plugins.jetbrains.com/plugin/36165-gitflow-navigator)
+[![Downloads](https://img.shields.io/jetbrains/plugin/d/36165-gitflow-navigator.svg)](https://plugins.jetbrains.com/plugin/36165-gitflow-navigator)
+
 A Git Flow UI for IntelliJ IDEA, WebStorm and PyCharm. It provides a UI layer for the
 [git-flow](https://github.com/nvie/gitflow) CLI and covers the feature, release, hotfix
 and bugfix branch types.
@@ -16,7 +19,7 @@ Works with both CLI implementations:
 
 ## Installation
 
-- **JetBrains Marketplace:** search for "Gitflow Navigator".
+- **JetBrains Marketplace:** [Gitflow Navigator](https://plugins.jetbrains.com/plugin/36165-gitflow-navigator).
 - **From disk:** download the release ZIP and use
   *Settings → Plugins → ⚙ → Install Plugin from Disk…*
 - **Custom plugin repository:**
