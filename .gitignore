@@ -108,3 +108,7 @@ fabric.properties
 /.project
 
 .idea
+# Local secrets
+.env
+.env.*
+!.env.example
