@@ -80,7 +80,8 @@ gh secret set PUBLISH_TOKEN --repo borisovcode/gitflow-navigator
 ```
 
 If the secret is missing, the release build fails before the GitHub release is
-created. For a one-off upload, use the **Upload update** form in the author
+created. The workflow also refuses to publish when the `v*` tag does not match
+the version in `build.gradle`, and it runs the test suite before building. For a one-off upload, use the **Upload update** form in the author
 dashboard with the ZIP from `build/distributions/`.
 
 ## Pre-flight checklist
