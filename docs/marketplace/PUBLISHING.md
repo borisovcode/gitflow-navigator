@@ -70,20 +70,6 @@ https://raw.githubusercontent.com/borisovcode/gitflow-navigator/main/docs/market
 https://raw.githubusercontent.com/borisovcode/gitflow-navigator/main/docs/marketplace/screenshots/03-options.png
 ```
 
-## Publishing from the command line
-
-```sh
-./gradlew buildPlugin
-scripts/publish-marketplace.sh
-```
-
-The script reads `PUBLISH_TOKEN` from the environment or from `.env`, takes the
-version from `build.gradle` and uploads
-`build/distributions/gitflow-navigator-<version>.zip`. Pass `--dry-run` to
-validate the file and token without uploading, or pass an explicit ZIP path.
-
-Copy `.env.example` to `.env` on a new machine. `.env` is git-ignored.
-
 ## Automatic publishing
 
 The release workflow uploads every `v*` tag to the Marketplace after building
@@ -94,7 +80,8 @@ gh secret set PUBLISH_TOKEN --repo borisovcode/gitflow-navigator
 ```
 
 If the secret is missing, the release build fails before the GitHub release is
-created.
+created. For a one-off upload, use the **Upload update** form in the author
+dashboard with the ZIP from `build/distributions/`.
 
 ## Pre-flight checklist
 
