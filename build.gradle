@@ -6,7 +6,7 @@ plugins {
 }
 
 group = 'com.borisovcode.gitflow'
-version = '1.3.0'
+version = '1.4.0'
 
 repositories {
     mavenCentral()
@@ -18,11 +18,14 @@ repositories {
 
 dependencies {
     intellijPlatform {
-        // CI downloads the pinned platform. When JetBrains downloads are unavailable
-        // (for example because of regional restrictions), build against the WebStorm
-        // installed by JetBrains Toolbox instead.
+        // CI downloads and builds against the pinned platform. Pass -PlocalIde to
+        // build against the WebStorm installed by JetBrains Toolbox instead, which
+        // is useful when download.jetbrains.com is unreachable.
+        def useLocalIde = providers.gradleProperty('localIde')
+                .map { it.toBoolean() }
+                .getOrElse(false)
         def localWebStorm = file("${System.getProperty('user.home')}/.local/share/JetBrains/Toolbox/apps/webstorm")
-        if (localWebStorm.isDirectory()) {
+        if (useLocalIde && localWebStorm.isDirectory()) {
             local(localWebStorm.absolutePath)
         } else {
             // Target WebStorm 2026.2.3 (build 262.*).
@@ -48,8 +51,9 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
 }
 
-// The IntelliJ Platform 2026.x is built with Java 25.
-// A JDK 25 toolchain is required; Gradle auto-detects it from /usr/lib/jvm.
+// The IntelliJ Platform 2026.x is built with Java 25, so a JDK 25 toolchain is
+// required to compile against it. The produced bytecode targets Java 21, which
+// the 2025.3 and 2026.1 runtimes can load as well.
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
@@ -57,7 +61,7 @@ java {
 }
 
 tasks.withType(JavaCompile).configureEach {
-    options.release = 25
+    options.release = 21
 }
 
 intellijPlatform {
@@ -67,11 +71,14 @@ intellijPlatform {
     instrumentCode = true
 
     pluginVerification {
-        // Verify against the platforms this plugin targets: the IntelliJ Platform
-        // it is built against (WebStorm 2026.2.3) and PyCharm 2026.2.3.
+        // Verify against every platform line this plugin supports. The plugin is
+        // built against WebStorm 2026.2.3 (current()); the older 2025.3/2026.1
+        // lines run the same Java 21 bytecode but expose fewer APIs.
         ides {
             current()
             create(IntelliJPlatformType.PyCharm, '2026.2.3')
+            create(IntelliJPlatformType.WebStorm, '2025.3')
+            create(IntelliJPlatformType.WebStorm, '2026.1')
 
             // Locally installed Toolbox IDEs (if present) are verified without
             // downloading anything - handy for checking a new IDE release.
@@ -87,7 +94,7 @@ intellijPlatform {
     pluginConfiguration {
         id = 'com.borisovcode.gitflow.navigator'
         name = 'Gitflow Navigator'
-        version = '1.3.0'
+        version = '1.4.0'
         description = "Gitflow Navigator - a Git Flow UI for JetBrains IDEs (IntelliJ IDEA, WebStorm, PyCharm). A maintained fork of Git Flow Integration supporting git-flow AVH and git-flow-next."
 
         vendor {
@@ -96,12 +103,19 @@ intellijPlatform {
         }
 
         ideaVersion {
-            sinceBuild = '262'
+            sinceBuild = '253'
             // No upper bound: stay compatible with all future IDE builds.
             untilBuild = provider { null }
         }
 
         changeNotes = """
+
+      <H2>Changelog for 1.4.0</H2>
+      <ul>
+        <li>Support for IntelliJ Platform 2025.3 and 2026.1: the plugin is now compiled for Java 21 and declared compatible with builds 253 and later</li>
+        <li>Verified with the IntelliJ Plugin Verifier against WebStorm 2025.3 / 2026.1 / 2026.3 and PyCharm 2026.2 / 2026.3</li>
+        <li>Documentation: migration guide from the original Git Flow Integration plugin</li>
+      </ul>
 
       <H2>Changelog for 1.3.0</H2>
       <ul>

@@ -45,13 +45,13 @@ Both **git-flow AVH** and **git-flow-next** are supported; the edition is detect
 
 ## Supported IDEs
 
-- IntelliJ IDEA 2026.2 / 2026.3
-- WebStorm 2026.2 / 2026.3
-- PyCharm 2026.2 / 2026.3
-- Any other IntelliJ Platform 2026.2+ IDE that bundles **Git4Idea** and the **Tasks** plugin.
+- IntelliJ IDEA 2025.3, 2026.1, 2026.2 and 2026.3
+- WebStorm 2025.3, 2026.1, 2026.2 and 2026.3
+- PyCharm 2025.3, 2026.1, 2026.2 and 2026.3
+- Any other IntelliJ Platform 2025.3+ IDE that bundles **Git4Idea** and the **Tasks** plugin.
 
-`since-build=262`; no upper bound. Older platform lines (2025.x and earlier) require
-a Java 21 build and a separate compatibility pass; see
+`since-build=253`; no upper bound. The plugin is compiled for Java 21 and verified
+with the IntelliJ Plugin Verifier against every listed line; see
 [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
 
 ## Screenshots

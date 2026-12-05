@@ -11,7 +11,7 @@ IDEs, with support for both **git-flow AVH** and **git-flow-next**.
 The short version:
 
 > Git Flow Integration hasn't shipped since 2021 and no longer works on current
-> IntelliJ IDEs. Gitflow Navigator is the same workflow, ported to 2026.2/2026.3,
+> IntelliJ IDEs. Gitflow Navigator is the same workflow, ported to 2025.3-2026.3,
 > free and open source.
 
 ## Audience
@@ -40,7 +40,7 @@ ask for a specific score. Ratings affect placement in Marketplace search.
 ## English launch post (short)
 
 > Git Flow Integration hasn't shipped since 2021 and doesn't work on IntelliJ
-> 2026.2/2026.3. I maintain **Gitflow Navigator** — the same Git Flow UI, ported to
+> 2025.3-2026.3. I maintain **Gitflow Navigator** — the same Git Flow UI, ported to
 > current IDEs, with git-flow AVH and git-flow-next support. Free and open source:
 > https://plugins.jetbrains.com/plugin/36165-gitflow-navigator
 
@@ -53,7 +53,7 @@ ask for a specific score. Ratings affect placement in Marketplace search.
 > have not been merged.
 >
 > **Gitflow Navigator** keeps the UI developers already know and brings it to
-> 2026.2/2026.3:
+> IntelliJ Platform 2025.3 through 2026.3 (build 253+):
 >
 > - feature, release, hotfix and bugfix branches;
 > - start, finish, publish and track from the Git menu or the status bar;
@@ -80,8 +80,8 @@ ask for a specific score. Ratings affect placement in Marketplace search.
 
 > **Git Flow Integration больше не работает в актуальных IntelliJ IDE. Вот поддерживаемая замена.**
 >
-> Последний релиз Git Flow Integration — 0.7.7 в августе 2021. На 2026.2/2026.3
-> плагин не запускается, а совместимость в upstream так и не влили.
+> Последний релиз Git Flow Integration — 0.7.7 в августе 2021. На актуальных
+> IntelliJ IDE плагин не запускается, а совместимость в upstream так и не влили.
 >
 > **Gitflow Navigator** сохраняет привычный UI и поддерживает:
 >
@@ -108,7 +108,7 @@ ask for a specific score. Ratings affect placement in Marketplace search.
 ## Reply for issue threads
 
 > The original plugin has not been updated since 2021 and does not run on current
-> IDEs. I maintain a fork that keeps the same UI and works on 2026.2/2026.3:
+> IDEs. I maintain a fork that keeps the same UI and works on 2025.3-2026.3:
 > https://plugins.jetbrains.com/plugin/36165-gitflow-navigator
 >
 > It detects existing git-flow repositories, supports both git-flow AVH and

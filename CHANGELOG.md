@@ -6,6 +6,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-05
+
+### Added
+- Support for IntelliJ Platform **2025.3** and **2026.1**: the plugin is now
+  compiled for Java 21 bytecode and declares `since-build=253`, so the same build
+  runs on 2025.3, 2026.1, 2026.2 and 2026.3.
+- A migration guide from the original *Git Flow Integration* plugin in the
+  README, the Marketplace description and `docs/MARKETPLACE.md`.
+- `docs/COMPATIBILITY.md` with the supported IDE lines and verifier targets.
+- `docs/PROMOTION.md` with launch copy and channel notes.
+- A CI workflow that builds the plugin on every push and pull request.
+
+### Changed
+- Verification now covers WebStorm 2025.3 / 2026.1 / 2026.3 and PyCharm
+  2026.2 / 2026.3; the IntelliJ Plugin Verifier reports the plugin as
+  **Compatible** against all of them.
+- The local Toolbox IDE fallback is opt-in (`-PlocalIde`) instead of replacing
+  the pinned platform automatically, so CI and release builds always use
+  WebStorm 2026.2.3.
+
 ## [1.3.0] - 2026-12-03
 
 ### Added
@@ -149,7 +169,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Based on *Git Flow Integration* by Opher Vishnia and contributors
   (Apache License 2.0). See [NOTICE](NOTICE).
 
-[Unreleased]: https://github.com/borisovcode/gitflow-navigator/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/borisovcode/gitflow-navigator/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/borisovcode/gitflow-navigator/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/borisovcode/gitflow-navigator/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/borisovcode/gitflow-navigator/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/borisovcode/gitflow-navigator/compare/v1.1.0...v1.2.0

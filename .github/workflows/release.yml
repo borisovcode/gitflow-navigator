@@ -44,7 +44,7 @@ jobs:
             <plugin id="com.borisovcode.gitflow.navigator"
                     url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${{ steps.meta.outputs.tag }}/gitflow-navigator-${{ steps.meta.outputs.version }}.zip"
                     version="${{ steps.meta.outputs.version }}">
-              <idea-version since-build="262" />
+              <idea-version since-build="253" />
               <name>Gitflow Navigator</name>
               <description>Gitflow Navigator - a Git Flow UI for JetBrains IDEs (IntelliJ IDEA, WebStorm, PyCharm). A maintained fork of Git Flow Integration supporting git-flow AVH and git-flow-next.</description>
               <vendor>BORISOVCODE</vendor>
@@ -74,13 +74,13 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
-          name: "${{ steps.meta.outputs.version }} — Gitflow Navigator for JetBrains IDEs (2026.2–2026.3)"
+          name: "${{ steps.meta.outputs.version }} — Gitflow Navigator for JetBrains IDEs (2025.3–2026.3)"
           fail_on_unmatched_files: true
           body: |
             **Gitflow Navigator** — a Git Flow UI for IntelliJ IDEA, WebStorm and PyCharm.
             A maintained fork of *Git Flow Integration* supporting both **git-flow AVH** and **git-flow-next**.
 
-            Verified with IntelliJ Platform **2026.2 / 2026.3** (WebStorm and PyCharm).
+            Verified with IntelliJ Platform **2025.3 / 2026.1 / 2026.2 / 2026.3** (WebStorm and PyCharm).
 
             **Install from disk**
             1. Download `gitflow-navigator-${{ steps.meta.outputs.version }}.zip` from the Assets section below.

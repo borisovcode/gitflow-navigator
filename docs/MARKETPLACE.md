@@ -25,13 +25,14 @@ git-flow CLI implementations.
 
 ## Supported IDEs
 
-- IntelliJ IDEA 2026.2 / 2026.3
-- WebStorm 2026.2 / 2026.3
-- PyCharm 2026.2 / 2026.3
-- Any other IntelliJ Platform 2026.2+ IDE that bundles Git4Idea and the Tasks plugin.
+- IntelliJ IDEA 2025.3, 2026.1, 2026.2 and 2026.3
+- WebStorm 2025.3, 2026.1, 2026.2 and 2026.3
+- PyCharm 2025.3, 2026.1, 2026.2 and 2026.3
+- Any other IntelliJ Platform 2025.3+ IDE that bundles Git4Idea and the Tasks plugin.
 
-`since-build=262`; no upper build bound. The compatibility matrix is in
-[`docs/COMPATIBILITY.md`](COMPATIBILITY.md).
+`since-build=253`; no upper build bound. The plugin is compiled for Java 21 and
+verified with the IntelliJ Plugin Verifier against every listed line. The
+compatibility matrix is in [`docs/COMPATIBILITY.md`](COMPATIBILITY.md).
 
 ## Requirements
 

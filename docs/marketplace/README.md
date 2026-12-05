@@ -28,7 +28,7 @@ Assets for the JetBrains Marketplace listing of **Gitflow Navigator**.
 - [ ] Issue tracker URL: https://github.com/borisovcode/gitflow-navigator/issues
 - [ ] Changelog: [`../../CHANGELOG.md`](../../CHANGELOG.md)
 - [ ] Tags: `VCS`, `Git`, `Workflow`
-- [ ] Compatibility: 2026.2+ (`since-build=262`)
+- [ ] Compatibility: 2025.3+ (`since-build=253`, Java 21 bytecode)
 
 ## Suggested short summary
 

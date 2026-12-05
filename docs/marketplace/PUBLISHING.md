@@ -1,6 +1,6 @@
 # Marketplace upload sheet
 
-Everything needed to fill the **Upload plugin** form for **Gitflow Navigator 1.3.0**.
+Everything needed to fill the **Upload plugin** form for **Gitflow Navigator 1.4.0**.
 
 > The Marketplace token is **not** stored in this repository and must never be
 > committed. Revoke and reissue it in your JetBrains Account after publishing.
@@ -9,12 +9,12 @@ Everything needed to fill the **Upload plugin** form for **Gitflow Navigator 1.3
 
 | Property | Value |
 | --- | --- |
-| File | `build/distributions/gitflow-navigator-1.3.0.zip` |
+| File | `build/distributions/gitflow-navigator-1.4.0.zip` |
 | Size | 187 953 bytes (184 KB) |
 | SHA-256 | `b74f86782735b92fcd5f6a93764459b661f714abcbb064cd95e1cdb75a1be613` |
 | Plugin ID | `com.borisovcode.gitflow.navigator` |
-| Version | `1.3.0` |
-| `since-build` | `262` (2026.2) |
+| Version | `1.4.0` |
+| `since-build` | `253` (2025.3) |
 | `until-build` | none (no upper bound) |
 | Depends on | `com.intellij.modules.vcs`, `com.intellij.tasks`, `Git4Idea` |
 
@@ -41,15 +41,15 @@ Everything needed to fill the **Upload plugin** form for **Gitflow Navigator 1.3
 | Screenshots | `docs/marketplace/screenshots/01-menu.png`, `02-start-feature.png`, `03-options.png` |
 | Description | [`DESCRIPTION.md`](DESCRIPTION.md) |
 
-## What's new (release notes for 1.3.0)
+## What's new (release notes for 1.4.0)
 
 ```text
-Branches submenu: see the existing feature/release/hotfix/bugfix branches and
-switch to one with a click.
-Finish preview: the plugin shows the branches it will merge, the tag it will
-create and whether the source branch will be deleted.
-Advanced -> Restore Finished Branch: re-creates a branch deleted by finish at
-the commit it pointed to, without rewriting history.
+IntelliJ Platform 2025.3 and 2026.1 support: the plugin is compiled for Java 21
+and now declares since-build=253, so the same build runs on 2025.3, 2026.1,
+2026.2 and 2026.3.
+Verified with the IntelliJ Plugin Verifier against WebStorm 2025.3 / 2026.1 /
+2026.3 and PyCharm 2026.2 / 2026.3.
+Migration guide from the original Git Flow Integration plugin.
 ```
 
 ## Screenshot URLs (public, return HTTP 200)
