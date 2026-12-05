@@ -10,8 +10,8 @@ Everything needed to fill the **Upload plugin** form for **Gitflow Navigator 1.4
 | Property | Value |
 | --- | --- |
 | File | `build/distributions/gitflow-navigator-1.4.0.zip` |
-| Size | 187 953 bytes (184 KB) |
-| SHA-256 | `b74f86782735b92fcd5f6a93764459b661f714abcbb064cd95e1cdb75a1be613` |
+| Size | 186 479 bytes (182 KB) |
+| SHA-256 | `6c126522e26a631b861bf100116ae048f584dc372bf22ae842e4252e12414d82` |
 | Plugin ID | `com.borisovcode.gitflow.navigator` |
 | Version | `1.4.0` |
 | `since-build` | `253` (2025.3) |
@@ -66,7 +66,7 @@ https://raw.githubusercontent.com/borisovcode/gitflow-navigator/main/docs/market
 - [ ] Email of the account is verified
 - [ ] Vendor profile **BORISOVCODE** selected
 - [ ] Developer Agreement accepted
-- [ ] ZIP uploaded (184 KB, well under the 400 MB limit)
+- [ ] ZIP uploaded (182 KB, well under the 400 MB limit)
 - [ ] Description pasted from [`DESCRIPTION.md`](DESCRIPTION.md)
 - [ ] Tags and category set
 - [ ] License **Apache 2.0** + source code URL filled
