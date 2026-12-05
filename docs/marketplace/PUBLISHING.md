@@ -5,6 +5,14 @@ Everything needed to fill the **Upload plugin** form for **Gitflow Navigator 1.4
 > The Marketplace token is **not** stored in this repository and must never be
 > committed. Revoke and reissue it in your JetBrains Account after publishing.
 
+## Release status
+
+- **1.4.0 uploaded via the Marketplace API on 2026-12-05.**
+- Update ID `1232476`; the API returns `approve=false`, `listed=false` until
+  moderation completes.
+- Declared `since-build=253`; the Marketplace compatibility list resolves to
+  **2025.3+** for IDEA, WebStorm, PyCharm and the other IntelliJ-based IDEs.
+
 ## Artifact
 
 | Property | Value |
