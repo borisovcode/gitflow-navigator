@@ -18,9 +18,8 @@ The IntelliJ Plugin Verifier reports the plugin as **Compatible** against:
 
 - WebStorm 2025.3 (`WS-253.28294.332`)
 - WebStorm 2026.1 (`WS-261.22158.274`)
-- WebStorm 2026.2 (`WS-262.*`, the build platform)
 - WebStorm 2026.3 (`WS-263.7307.348`, local Toolbox install)
-- PyCharm 2026.2 (`PY-262.10968.92`)
+- PyCharm 2026.2 (`PY-262.10968.92`, the build platform)
 - PyCharm 2026.3 (`PY-263.7307.351`)
 
 ## Java 21 bytecode
