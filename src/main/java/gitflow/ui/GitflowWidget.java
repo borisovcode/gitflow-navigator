@@ -18,40 +18,44 @@ package gitflow.ui;
 import com.intellij.ide.BrowserUtil;
 import com.intellij.ide.DataManager;
 import com.intellij.openapi.actionSystem.DataContext;
-import com.intellij.openapi.actionSystem.impl.SimpleDataContext;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.MessageDialogBuilder;
 import com.intellij.openapi.ui.popup.JBPopupFactory;
 import com.intellij.openapi.ui.popup.ListPopup;
-import com.intellij.openapi.vfs.VirtualFile;
+import com.intellij.openapi.vcs.ProjectLevelVcsManager;
+import com.intellij.openapi.vcs.VcsRoot;
 import com.intellij.openapi.wm.IdeFocusManager;
 import com.intellij.openapi.wm.StatusBar;
 import com.intellij.openapi.wm.StatusBarWidget;
 import com.intellij.openapi.wm.WindowManager;
 import com.intellij.openapi.wm.impl.status.EditorBasedWidget;
 import com.intellij.ui.awt.RelativePoint;
+import com.intellij.util.concurrency.AppExecutorUtil;
 import com.intellij.util.Consumer;
-import com.intellij.openapi.vcs.VcsRoot;
-import com.intellij.openapi.vcs.ProjectLevelVcsManager;
-
-import git4idea.GitBranch;
-import gitflow.*;
-import gitflow.actions.GitflowPopupGroup;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
-import java.awt.*;
-import java.awt.event.MouseEvent;
-
-import javax.swing.JFrame;
-
+import com.intellij.util.messages.MessageBusConnection;
 import git4idea.GitUtil;
+import git4idea.GitVcs;
 import git4idea.branch.GitBranchUtil;
 import git4idea.repo.GitRepository;
 import git4idea.repo.GitRepositoryChangeListener;
 import git4idea.ui.branch.GitBranchWidget;
-import git4idea.GitVcs;
+import gitflow.GitflowConfigListener;
+import gitflow.GitflowConfigSnapshot;
+import gitflow.GitflowProjectService;
+import gitflow.GitflowVersionTester;
+import gitflow.IDEAUtils;
+import gitflow.actions.GitflowPopupGroup;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import javax.swing.JFrame;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.KeyboardFocusManager;
+import java.awt.Point;
+import java.awt.Window;
+import java.awt.event.MouseEvent;
 
 /**
  * Status bar widget which displays actions for git flow
@@ -62,11 +66,17 @@ public class GitflowWidget extends GitBranchWidget implements GitRepositoryChang
     private volatile String myText = "";
     private volatile String myTooltip = "";
 
-    private GitflowPopupGroup popupGroup;
-
     public GitflowWidget(@NotNull Project project) {
         super(project);
-        project.getMessageBus().connect().subscribe(GitRepository.GIT_REPO_CHANGE, this);
+
+        MessageBusConnection connection = project.getMessageBus().connect(this);
+        connection.subscribe(GitRepository.GIT_REPO_CHANGE, this);
+        connection.subscribe(GitflowConfigListener.GITFLOW_CONFIG_CHANGED, this::updateAsync);
+
+        GitflowProjectService service = GitflowProjectService.getInstance(project);
+        if (service != null) {
+            service.refreshAll();
+        }
     }
 
     @Override
@@ -88,13 +98,19 @@ public class GitflowWidget extends GitBranchWidget implements GitRepositoryChang
     @Override
     public void repositoryChanged(@NotNull GitRepository repository) {
         initVersionCheck();
+        GitflowProjectService service = GitflowProjectService.getInstance(getProject());
+        if (service != null) {
+            service.requestRefresh(repository);
+        }
         updateAsync();
     }
 
     @Nullable
     private ListPopup createActionsPopup() {
         Project project = IDEAUtils.getActiveProject();
-
+        if (project == null) {
+            project = getProject();
+        }
         if (project == null) {
             return null;
         }
@@ -112,9 +128,12 @@ public class GitflowWidget extends GitBranchWidget implements GitRepositoryChang
             }
         }
 
+        // Build the actions lazily, only when the user opens the popup.
+        GitflowPopupGroup group = new GitflowPopupGroup(project, false);
+
         DataContext dataContext = DataManager.getInstance().getDataContext(focusOwner);
         return JBPopupFactory.getInstance().createActionGroupPopup(
-                "Gitflow Actions", popupGroup.getActionGroup(), dataContext,
+                "Gitflow Actions", group.getActionGroup(), dataContext,
                 JBPopupFactory.ActionSelectionAid.MNEMONICS, false);
     }
 
@@ -158,25 +177,28 @@ public class GitflowWidget extends GitBranchWidget implements GitRepositoryChang
     }
 
     public void updateAsync() {
-        ApplicationManager.getApplication().invokeLater(new Runnable() {
-            @Override
-            public void run() {
-                update();
-
-                if (myStatusBar != null){
-                    myStatusBar.updateWidget(ID());
-                }
+        Project project = getProject();
+        if (project == null || project.isDisposed()) {
+            return;
+        }
+        ApplicationManager.getApplication().invokeLater(() -> {
+            if (project.isDisposed()) {
+                return;
             }
-        });
+            update();
+            if (myStatusBar != null) {
+                myStatusBar.updateWidget(ID());
+            }
+        }, project.getDisposed());
     }
 
+    /**
+     * Renders the widget from the last loaded snapshot. Must never read the git
+     * configuration, run git, or build the action popup.
+     */
     private void update() {
         Project project = getProject();
-
-        //repopulate the branchUtil
-        GitflowBranchUtilManager.update(project);
-
-        if (project == null) {
+        if (project == null || project.isDisposed()) {
             emptyTextAndTooltip();
             return;
         }
@@ -187,14 +209,22 @@ public class GitflowWidget extends GitBranchWidget implements GitRepositoryChang
             return;
         }
 
+        GitflowProjectService service = GitflowProjectService.getInstance(project);
+        GitflowConfigSnapshot snapshot = service != null ? service.getSnapshot(repo) : null;
 
-        //No advanced features in the status-bar widget
-        popupGroup = new GitflowPopupGroup(project, false);
+        if (snapshot == null) {
+            // First load is still in progress. Show a neutral label instead of
+            // a permanent "No Gitflow"; the service will notify us on the EDT
+            // as soon as the snapshot is ready.
+            if (service != null) {
+                service.requestRefresh(repo);
+            }
+            myText = "Gitflow";
+            myTooltip = "Loading git-flow configuration...";
+            return;
+        }
 
-        GitflowBranchUtil gitflowBranchUtil = GitflowBranchUtilManager.getBranchUtil(repo);
-        boolean hasGitflow = gitflowBranchUtil.hasGitflow();
-
-        myText = hasGitflow ? "Gitflow" : "No Gitflow";
+        myText = snapshot.hasGitflow() ? "Gitflow" : "No Gitflow";
         myTooltip = getDisplayableBranchTooltip(repo);
     }
 
@@ -245,7 +275,6 @@ public class GitflowWidget extends GitBranchWidget implements GitRepositoryChang
      * @param frame The frame that will be used for display
      */
     public void showPopupInCenterOf(@NotNull JFrame frame) {
-        update();
         ListPopup popupStep = createActionsPopup();
         if (popupStep != null)
             popupStep.showInCenterOf(frame);
@@ -262,35 +291,36 @@ public class GitflowWidget extends GitBranchWidget implements GitRepositoryChang
         return 0;
     }
 
-    public boolean getIsSupportedVersion(){
+    public boolean getIsSupportedVersion() {
         GitflowVersionTester versionTester = GitflowVersionTester.forProject(getProject());
         return versionTester.hasVersionBeenTested() && versionTester.isSupportedVersion();
     }
 
-    public boolean getHasVersionBeenTested(){
+    public boolean getHasVersionBeenTested() {
         return GitflowVersionTester.forProject(getProject()).hasVersionBeenTested();
     }
 
-    private void initVersionCheck(){
+    private void initVersionCheck() {
+        Project project = getProject();
+        if (project == null || project.isDisposed()) {
+            return;
+        }
 
-        // init the gitflow cli version check in a new thread and not on the EDT
-        String version = GitflowVersionTester.forProject(getProject()).getVersion();
+        // The CLI version check runs a git process, so it must stay off the EDT.
+        String version = GitflowVersionTester.forProject(project).getVersion();
         if (version == null) {
-            final Runnable runnable = new Runnable() {
-                @Override
-                public void run() {
-                    VcsRoot[] vcsRoots = ProjectLevelVcsManager.getInstance(getProject()).getAllVcsRoots();
-                    if (vcsRoots.length > 0 && vcsRoots[0].getVcs() instanceof GitVcs) {
-                        GitflowVersionTester.forProject(getProject()).init();
-                        // Refresh the widget so the result of the version check
-                        // (supported / unsupported) is reflected immediately.
-                        updateAsync();
-                    }
-
+            AppExecutorUtil.getAppExecutorService().execute(() -> {
+                if (project.isDisposed()) {
+                    return;
                 }
-            };
-            new Thread(runnable).start();
+                VcsRoot[] vcsRoots = ProjectLevelVcsManager.getInstance(project).getAllVcsRoots();
+                if (vcsRoots.length > 0 && vcsRoots[0].getVcs() instanceof GitVcs) {
+                    GitflowVersionTester.forProject(project).init();
+                    // Refresh the widget so the result of the version check
+                    // (supported / unsupported) is reflected immediately.
+                    updateAsync();
+                }
+            });
         }
     }
-
 }

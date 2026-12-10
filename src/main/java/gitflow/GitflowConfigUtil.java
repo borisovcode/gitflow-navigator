@@ -1,27 +1,20 @@
 package gitflow;
 
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.Future;
-import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.project.Project;
-import com.intellij.openapi.util.Disposer;
-import com.intellij.openapi.vcs.VcsException;
-import com.intellij.openapi.vfs.VirtualFile;
-import git4idea.config.GitConfigUtil;
 import git4idea.repo.GitRepository;
-import gitflow.ui.NotifyUtil;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import org.jetbrains.annotations.Nullable;
 
 /**
+ * Read-only facade over the last {@link GitflowConfigSnapshot} loaded by
+ * {@link GitflowProjectService}.
  *
+ * <p>This class never starts git processes and never blocks: the snapshot is
+ * loaded on a background thread. If it is not available yet, the caller gets an
+ * empty snapshot and a refresh is scheduled in the background.</p>
  *
  * @author Opher Vishnia / opherv.com / opherv@gmail.com
  */
-
 public class GitflowConfigUtil {
 
     public static final String BRANCH_MASTER = "gitflow.branch.master";
@@ -33,270 +26,111 @@ public class GitflowConfigUtil {
     public static final String PREFIX_SUPPORT = "gitflow.prefix.support";
     public static final String PREFIX_VERSIONTAG = "gitflow.prefix.versiontag";
 
-    private static  Map<Project, Map<String, GitflowConfigUtil>> gitflowConfigUtilMap = new HashMap<Project, Map<String, GitflowConfigUtil>>();
+    private final Project project;
+    private final GitRepository repo;
 
-    Project project;
-    GitRepository repo;
-    private volatile GitflowConfigModel nextConfig;
-    public String masterBranch;
-    public String developBranch;
-    public String featurePrefix;
-    public String releasePrefix;
-    public String hotfixPrefix;
-    public String bugfixPrefix;
-    public String supportPrefix;
-    public String versiontagPrefix;
-
-    public static GitflowConfigUtil getInstance(@NotNull Project project_, @NotNull GitRepository repo_)
-    {
-        GitflowConfigUtil instance;
-        if (gitflowConfigUtilMap.containsKey(project_) && gitflowConfigUtilMap.get(project_).containsKey(repo_.getPresentableUrl())) {
-            instance = gitflowConfigUtilMap.get(project_).get(repo_.getPresentableUrl());
-        } else {
-            Map<String, GitflowConfigUtil> innerMap = new HashMap<String, GitflowConfigUtil>();
-            instance = new GitflowConfigUtil(project_, repo_);
-
-            gitflowConfigUtilMap.put(project_, innerMap);
-            innerMap.put(repo_.getPresentableUrl(), instance);
-
-            //cleanup
-            Disposer.register(repo_, () -> innerMap.remove(repo_));
-            Disposer.register(project_, () -> gitflowConfigUtilMap.remove(project_));
-        }
-
-        return instance;
+    public static GitflowConfigUtil getInstance(@NotNull Project project, @NotNull GitRepository repo) {
+        return new GitflowConfigUtil(project, repo);
     }
 
-    GitflowConfigUtil(Project project_, GitRepository repo_){
-        project = project_;
-        repo = repo_;
-
-        update();
-    }
-
-    public void update(){
-        final VirtualFile root = repo.getRoot();
-
-        try{
-            Future<Void> f = (Future<Void>) ApplicationManager.getApplication().executeOnPooledThread(new Runnable() {
-                @Override
-                public void run() {
-                    try{
-                        // git-flow AVH keys. They are also present in repositories
-                        // that were initialized with AVH and later used with
-                        // git-flow-next (which imports but does not delete them).
-                        masterBranch = GitConfigUtil.getValue(project, root, BRANCH_MASTER);
-                        developBranch = GitConfigUtil.getValue(project, root, BRANCH_DEVELOP);
-                        featurePrefix = GitConfigUtil.getValue(project,root,PREFIX_FEATURE);
-                        releasePrefix = GitConfigUtil.getValue(project,root,PREFIX_RELEASE);
-                        hotfixPrefix = GitConfigUtil.getValue(project,root,PREFIX_HOTFIX);
-                        bugfixPrefix = GitConfigUtil.getValue(project,root,PREFIX_BUGFIX);
-                        supportPrefix = GitConfigUtil.getValue(project,root,PREFIX_SUPPORT);
-                        versiontagPrefix = GitConfigUtil.getValue(project,root,PREFIX_VERSIONTAG);
-
-                        // git-flow-next keys.
-                        applyGitFlowNextConfig(root);
-                    } catch (VcsException e) {
-                        NotifyUtil.notifyError(project, "Config error", e);
-                    }
-                }});
-                f.get();
-
-        }  catch (InterruptedException e) {
-            e.printStackTrace();
-        } catch (ExecutionException e) {
-            e.printStackTrace();
-        }
+    GitflowConfigUtil(Project project, GitRepository repo) {
+        this.project = project;
+        this.repo = repo;
     }
 
     /**
-     * Reads the git-flow-next configuration model:
-     * {@code gitflow.branch.<name>.type/parent/startpoint/prefix/tagprefix}.
-     * AVH keys take precedence when both models are present.
+     * Returns the current snapshot or an empty one. The method is cheap and safe
+     * to call on the EDT.
      */
-    private void applyGitFlowNextConfig(VirtualFile root) throws VcsException {
-        Map<String, List<String>> raw = GitConfigUtil.getValues(project, root, "^gitflow\\.branch\\.");
-        GitflowConfigModel model = GitflowConfigModel.parse(raw);
-        nextConfig = model;
-
-        if (masterBranch == null) {
-            masterBranch = model.getTrunk();
-        }
-        if (developBranch == null) {
-            developBranch = model.getDevelop();
-        }
-        if (featurePrefix == null) {
-            featurePrefix = model.prefix("feature");
-        }
-        if (bugfixPrefix == null) {
-            bugfixPrefix = model.prefix("bugfix");
-        }
-        if (releasePrefix == null) {
-            releasePrefix = model.prefix("release");
-        }
-        if (hotfixPrefix == null) {
-            hotfixPrefix = model.prefix("hotfix");
-        }
-        if (supportPrefix == null) {
-            supportPrefix = model.prefix("support");
-        }
-        if (versiontagPrefix == null) {
-            versiontagPrefix = model.tagPrefix();
-        }
-    }
-
-
-    public String getFeatureNameFromBranch(String branchName){
-        return branchName.substring(branchName.indexOf(featurePrefix)+featurePrefix.length(),branchName.length());
-    }
-
-    public String getReleaseNameFromBranch(String branchName){
-        return branchName.substring(branchName.indexOf(releasePrefix) + releasePrefix.length(), branchName.length());
-    }
-
-    public String getHotfixNameFromBranch(String branchName){
-        return branchName.substring(branchName.indexOf(hotfixPrefix) + hotfixPrefix.length(), branchName.length());
-    }
-
-    public String getBugfixNameFromBranch(String branchName){
-        return branchName.substring(branchName.indexOf(bugfixPrefix)+bugfixPrefix.length(),branchName.length());
-    }
-
-    public String getRemoteNameFromBranch(String branchName){
-        return branchName.substring(0,branchName.indexOf("/"));
-    }
-
-    public void setMasterBranch(String branchName)
-    {
-        masterBranch = branchName;
-        VirtualFile root = repo.getRoot();
-        try {
-            GitConfigUtil.setValue(project, root, BRANCH_MASTER, branchName);
-        } catch (VcsException e) {
-            NotifyUtil.notifyError(project, "Config error", e);
-        }
-    }
-
-    public void setDevelopBranch(String branchName) {
-        developBranch = branchName;
-        VirtualFile root = repo.getRoot();
-        try {
-            GitConfigUtil.setValue(project, root, BRANCH_DEVELOP, branchName);
-        } catch (VcsException e) {
-            NotifyUtil.notifyError(project, "Config error", e);
-        }
-    }
-
-    public void setReleasePrefix(String prefix) {
-        releasePrefix = prefix;
-        VirtualFile root = repo.getRoot();
-
-        try {
-            GitConfigUtil.setValue(project, root, PREFIX_RELEASE, prefix);
-        } catch (VcsException e) {
-            NotifyUtil.notifyError(project, "Config error", e);
-        }
-    }
-
-    public void setFeaturePrefix(String prefix) {
-        featurePrefix = prefix;
-        VirtualFile root = repo.getRoot();
-
-        try {
-            GitConfigUtil.setValue(project, root, PREFIX_FEATURE, prefix);
-        } catch (VcsException e) {
-            NotifyUtil.notifyError(project, "Config error", e);
-        }
-    }
-
-    public void setHotfixPrefix(String prefix) {
-        hotfixPrefix = prefix;
-        VirtualFile root = repo.getRoot();
-
-        try {
-            GitConfigUtil.setValue(project, root, PREFIX_HOTFIX, prefix);
-        } catch (VcsException e) {
-            NotifyUtil.notifyError(project, "Config error", e);
-        }
-    }
-
-    public void setBugfixPrefix(String prefix) {
-        bugfixPrefix = prefix;
-        VirtualFile root = repo.getRoot();
-
-        try {
-            GitConfigUtil.setValue(project, root, PREFIX_BUGFIX, prefix);
-        } catch (VcsException e) {
-            NotifyUtil.notifyError(project, "Config error", e);
-        }
-    }
-
-    public void setSupportPrefix(String prefix) {
-        supportPrefix = prefix;
-        VirtualFile root = repo.getRoot();
-
-        try {
-            GitConfigUtil.setValue(project, root, PREFIX_SUPPORT, prefix);
-        } catch (VcsException e) {
-            NotifyUtil.notifyError(project, "Config error", e);
-        }
-    }
-
-    public void setVersionPrefix(String prefix) {
-        versiontagPrefix = prefix;
-        VirtualFile root = repo.getRoot();
-
-        try {
-            GitConfigUtil.setValue(project, root, PREFIX_VERSIONTAG, prefix);
-        } catch (VcsException e) {
-            NotifyUtil.notifyError(project, "Config error", e);
-        }
-    }
-
-    // this still reads from config because it always runs from an action and never from the EDT
-    public String getBaseBranch(String branchName){
-
-        VirtualFile root = repo.getRoot();
-
-        String baseBranch=null;
-        try{
-            baseBranch = GitConfigUtil.getValue(project, root, "gitflow.branch."+branchName+".base");
-        }
-        catch (VcsException e) {
-            NotifyUtil.notifyError(project, "Config error", e);
-        }
-
-        if (baseBranch == null) {
-            // git-flow-next stores the start point per topic type, not per branch.
-            if (featurePrefix != null && branchName.startsWith(featurePrefix)) {
-                baseBranch = topicBase("feature");
-            } else if (bugfixPrefix != null && branchName.startsWith(bugfixPrefix)) {
-                baseBranch = topicBase("bugfix");
-            } else if (releasePrefix != null && branchName.startsWith(releasePrefix)) {
-                baseBranch = topicBase("release");
-            } else if (hotfixPrefix != null && branchName.startsWith(hotfixPrefix)) {
-                baseBranch = topicBase("hotfix");
+    @NotNull
+    public GitflowConfigSnapshot getSnapshot() {
+        GitflowProjectService service = GitflowProjectService.getInstance(project);
+        if (service != null) {
+            GitflowConfigSnapshot snapshot = service.getSnapshot(repo);
+            if (snapshot != null) {
+                return snapshot;
             }
+            service.requestRefresh(repo);
         }
-
-        return baseBranch;
+        return GitflowConfigSnapshot.EMPTY;
     }
 
-    private String topicBase(String type) {
-        GitflowConfigModel model = nextConfig;
-        if (model != null) {
-            GitflowConfigModel.Branch branch = model.getBranches().get(type);
-            if (branch != null) {
-                String startpoint = branch.getStartPoint();
-                if (startpoint != null && !startpoint.isEmpty()) {
-                    return startpoint;
-                }
-                String parent = branch.getParent();
-                if (parent != null && !parent.isEmpty()) {
-                    return parent;
-                }
-            }
+    @Nullable
+    public String getMasterBranch() {
+        return getSnapshot().getMasterBranch();
+    }
+
+    @Nullable
+    public String getDevelopBranch() {
+        return getSnapshot().getDevelopBranch();
+    }
+
+    @Nullable
+    public String getFeaturePrefix() {
+        return getSnapshot().getFeaturePrefix();
+    }
+
+    @Nullable
+    public String getReleasePrefix() {
+        return getSnapshot().getReleasePrefix();
+    }
+
+    @Nullable
+    public String getHotfixPrefix() {
+        return getSnapshot().getHotfixPrefix();
+    }
+
+    @Nullable
+    public String getBugfixPrefix() {
+        return getSnapshot().getBugfixPrefix();
+    }
+
+    @Nullable
+    public String getSupportPrefix() {
+        return getSnapshot().getSupportPrefix();
+    }
+
+    @Nullable
+    public String getVersiontagPrefix() {
+        return getSnapshot().getVersiontagPrefix();
+    }
+
+    public String getFeatureNameFromBranch(String branchName) {
+        return nameFromBranch(branchName, getFeaturePrefix());
+    }
+
+    public String getReleaseNameFromBranch(String branchName) {
+        return nameFromBranch(branchName, getReleasePrefix());
+    }
+
+    public String getHotfixNameFromBranch(String branchName) {
+        return nameFromBranch(branchName, getHotfixPrefix());
+    }
+
+    public String getBugfixNameFromBranch(String branchName) {
+        return nameFromBranch(branchName, getBugfixPrefix());
+    }
+
+    public String getRemoteNameFromBranch(String branchName) {
+        return branchName.substring(0, branchName.indexOf("/"));
+    }
+
+    public String getBaseBranch(String branchName) {
+        return getSnapshot().getBaseBranch(branchName);
+    }
+
+    private static String nameFromBranch(String branchName, @Nullable String prefix) {
+        if (branchName == null) {
+            return "";
         }
-        return ("feature".equals(type) || "bugfix".equals(type)) ? developBranch : masterBranch;
+        if (prefix == null || prefix.isEmpty()) {
+            int slash = branchName.indexOf('/');
+            return slash >= 0 ? branchName.substring(slash + 1) : branchName;
+        }
+        int index = branchName.indexOf(prefix);
+        if (index < 0) {
+            return branchName;
+        }
+        return branchName.substring(index + prefix.length());
     }
 }

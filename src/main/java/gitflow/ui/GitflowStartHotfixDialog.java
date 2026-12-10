@@ -22,6 +22,6 @@ public class GitflowStartHotfixDialog extends AbstractBranchStartDialog {
 
     @Override
     protected String getDefaultBranch() {
-        return GitflowConfigUtil.getInstance(getProject(), myRepo).masterBranch;
+        return GitflowConfigUtil.getInstance(getProject(), myRepo).getMasterBranch();
     }
 }

@@ -1,52 +1,29 @@
 package gitflow;
 
-import com.intellij.openapi.project.Project;
-import com.intellij.openapi.util.Disposer;
-import git4idea.GitUtil;
 import git4idea.repo.GitRepository;
-
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * This class maps repos to their corresponding branch utils
- * Note that the static class is used across projects
+ * Creates {@link GitflowBranchUtil} instances on demand.
+ *
+ * <p>The old implementation cached them in a static map and recreated them from
+ * a background update loop. The objects now only copy in-memory data from the
+ * repository and the {@link GitflowProjectService} snapshot, so creating one is
+ * cheap and cannot leak stale data between projects.</p>
  */
+public final class GitflowBranchUtilManager {
 
-public class GitflowBranchUtilManager {
-    private static HashMap<String, GitflowBranchUtil> repoBranchUtilMap;
-
-    static public GitflowBranchUtil getBranchUtil(GitRepository repo){
-        if (repo != null && repoBranchUtilMap != null) {
-            return repoBranchUtilMap.get(repo.getPresentableUrl());
-        } else {
-            return null;
-        }
-    }
-
-    static public void setupBranchUtil(Project project, GitRepository repo){
-        GitflowBranchUtil gitflowBranchUtil = new GitflowBranchUtil(project, repo);
-        repoBranchUtilMap.put(repo.getPresentableUrl(), gitflowBranchUtil);
-        // clean up
-        Disposer.register(repo, () -> repoBranchUtilMap.remove(repo));
+    private GitflowBranchUtilManager() {
     }
 
     /**
-     * Repopulates the branchUtils for each repo
-     * @param proj
+     * @return a non-null util; for a {@code null} repository it is an empty util
+     *         whose {@link GitflowBranchUtil#hasGitflow()} returns {@code false}.
      */
-    static public void update(Project proj){
-        if (repoBranchUtilMap == null){
-            repoBranchUtilMap = new HashMap<String, gitflow.GitflowBranchUtil>();
+    public static GitflowBranchUtil getBranchUtil(@Nullable GitRepository repo) {
+        if (repo == null) {
+            return GitflowBranchUtil.empty();
         }
-
-        List<GitRepository> gitRepositories = GitUtil.getRepositoryManager(proj).getRepositories();
-
-        Iterator gitRepositoriesIterator = gitRepositories.iterator();
-        while(gitRepositoriesIterator.hasNext()){
-            GitRepository repo = (GitRepository) gitRepositoriesIterator.next();
-            GitflowBranchUtilManager.setupBranchUtil(proj, repo);
-        }
+        return new GitflowBranchUtil(repo.getProject(), repo);
     }
 }

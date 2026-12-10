@@ -70,13 +70,13 @@ public class GitflowOpenTaskPanel extends TaskDialogPanel implements ItemListene
         GitflowConfigUtil gitflowConfigUtil = GitflowConfigUtil.getInstance(project, myRepo);
 
 
-        String defaultFeatureBranch = gitflowConfigUtil.developBranch;
+        String defaultFeatureBranch = gitflowConfigUtil.getDevelopBranch();
         featureBaseBranch.setModel(gitflowBranchUtil.createBranchComboModel(defaultFeatureBranch));
 
-        String defaultHotfixBranch = gitflowConfigUtil.masterBranch;
+        String defaultHotfixBranch = gitflowConfigUtil.getMasterBranch();
         hotfixBaseBranch.setModel(gitflowBranchUtil.createBranchComboModel(defaultHotfixBranch));
 
-        String defaultBugfixBranch = gitflowConfigUtil.developBranch;
+        String defaultBugfixBranch = gitflowConfigUtil.getDevelopBranch();
         bugfixBaseBranch.setModel(gitflowBranchUtil.createBranchComboModel(defaultBugfixBranch));
 
         myRepo = IDEAUtils.getCurrentRepository(project);
@@ -125,14 +125,14 @@ public class GitflowOpenTaskPanel extends TaskDialogPanel implements ItemListene
         GitflowConfigUtil gitflowConfigUtil = GitflowConfigUtil.getInstance(myProject, myRepo);
 
         if (startFeatureRadioButton.isSelected()) {
-            final String branchName = gitflowConfigUtil.featurePrefix + featureName.getText();
+            final String branchName = gitflowConfigUtil.getFeaturePrefix() + featureName.getText();
             attachTaskAndRunAction(new StartFeatureAction(myRepo), selectedFeatureBaseBranch.getBranchName(), branchName);
         }
         else if (startHotfixRadioButton.isSelected()) {
-            final String branchName = gitflowConfigUtil.hotfixPrefix + hotfixName.getText();
+            final String branchName = gitflowConfigUtil.getHotfixPrefix() + hotfixName.getText();
             attachTaskAndRunAction(new StartHotfixAction(myRepo), selectedHotfixBaseBranch.getBranchName(), branchName);
         } else if (startBugfixRadioButton.isSelected()) {
-            final String branchName = gitflowConfigUtil.bugfixPrefix + bugfixName.getText();
+            final String branchName = gitflowConfigUtil.getBugfixPrefix() + bugfixName.getText();
             attachTaskAndRunAction(new StartBugfixAction(myRepo), selectedBugfixBaseBranch.getBranchName(), branchName);
         }
     }

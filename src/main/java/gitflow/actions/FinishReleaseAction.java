@@ -70,7 +70,7 @@ public class FinishReleaseAction extends AbstractBranchAction {
 
         if (!cancelAction) {
 
-            final String versionTagPrefix = gitflowConfigUtil.versiontagPrefix == null ? "" : gitflowConfigUtil.versiontagPrefix;
+            final String versionTagPrefix = gitflowConfigUtil.getVersiontagPrefix() == null ? "" : gitflowConfigUtil.getVersiontagPrefix();
             final String tagName = GitflowConfigurable.isOptionActive(myProject, "RELEASE_dontTag")
                     ? null : versionTagPrefix + releaseName;
             if (!confirmFinish("Release", branchUtil.getPrefixRelease() + releaseName, tagName,
@@ -103,10 +103,12 @@ public class FinishReleaseAction extends AbstractBranchAction {
 
                     //merge conflicts if necessary
                     if (errorLineHandler.hasMergeError) {
-                        if (handleMerge(myProject)) {
-                            // Repeat the release finish with the already resolved tag message.
-                            finishRelease(releaseName, tagMessage);
-                        }
+                        handleMerge(myProject, success -> {
+                            if (success) {
+                                // Repeat the release finish with the already resolved tag message.
+                                finishRelease(releaseName, tagMessage);
+                            }
+                        });
                     }
                 }
 

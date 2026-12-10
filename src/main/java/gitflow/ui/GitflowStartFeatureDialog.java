@@ -19,6 +19,6 @@ public class GitflowStartFeatureDialog extends AbstractBranchStartDialog {
 
     @Override
     protected String getDefaultBranch() {
-        return GitflowConfigUtil.getInstance(getProject(), myRepo).developBranch;
+        return GitflowConfigUtil.getInstance(getProject(), myRepo).getDevelopBranch();
     }
 }

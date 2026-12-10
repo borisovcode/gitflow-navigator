@@ -33,7 +33,7 @@ public class GitflowBranchesGroup extends ActionGroup {
     @Override
     public AnAction[] getChildren(@Nullable AnActionEvent e) {
         GitflowBranchUtil branchUtil = GitflowBranchUtilManager.getBranchUtil(repository);
-        if (branchUtil == null) {
+        if (!branchUtil.hasGitflow()) {
             return new AnAction[0];
         }
 
@@ -63,7 +63,10 @@ public class GitflowBranchesGroup extends ActionGroup {
     private void addType(@NotNull List<AnAction> target,
                          @NotNull GitflowBranchUtil branchUtil,
                          @NotNull String typeName,
-                         @NotNull String prefix) {
+                         @Nullable String prefix) {
+        if (prefix == null) {
+            return;
+        }
         ArrayList<String> branches = branchUtil.filterBranchListByPrefix(branchUtil.getLocalBranchNames(), prefix);
         if (branches.isEmpty()) {
             return;

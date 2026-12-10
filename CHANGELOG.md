@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- EDT deadlock when the git-flow status bar widget refreshed while a Python
+  virtualenv was configured for Git hooks: the git-flow configuration is now
+  loaded on a background thread from a single `git config --get-regexp` call per
+  repository, and the widget only renders the last immutable snapshot. No
+  `Future.get()`, sleeps or synchronous VFS refreshes run on the EDT anymore.
+
 ## [1.4.0] - 2026-12-05
 
 ### Added
