@@ -6,6 +6,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.3] - 2026-12-11
+
+### Added
+- Branch quick actions: **Publish**, **Rename...**, **Change Upstream...**,
+  **Copy Branch Name**, **Copy Checkout Command**, **Show Commits...** and
+  **Compare with...**.
+- Branch rows can now show `ahead/behind` counters and a `merged` marker.
+- **Rename** can optionally rename the branch on origin as well.
+- **Compare with...** opens the standard Git branch comparison UI.
+
+## [1.4.2] - 2026-12-11
+
 ### Added
 - Each Feature, Release, Hotfix and Bugfix section now has its own
   **Branches...** submenu showing the last commit date next to every branch.
@@ -188,7 +200,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Based on *Git Flow Integration* by Opher Vishnia and contributors
   (Apache License 2.0). See [NOTICE](NOTICE).
 
-[Unreleased]: https://github.com/borisovcode/gitflow-navigator/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/borisovcode/gitflow-navigator/compare/v1.4.3...HEAD
+[1.4.3]: https://github.com/borisovcode/gitflow-navigator/compare/v1.4.2...v1.4.3
+[1.4.2]: https://github.com/borisovcode/gitflow-navigator/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/borisovcode/gitflow-navigator/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/borisovcode/gitflow-navigator/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/borisovcode/gitflow-navigator/compare/v1.2.1...v1.3.0

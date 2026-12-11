@@ -4,7 +4,8 @@ import com.intellij.openapi.actionSystem.ActionGroup;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import git4idea.repo.GitRepository;
-import gitflow.GitflowBranchDates;
+import gitflow.GitflowBranchInfo;
+import gitflow.GitflowBranchInfos;
 import gitflow.GitflowBranchUtil;
 import gitflow.GitflowBranchUtilManager;
 import gitflow.GitflowProjectService;
@@ -43,20 +44,20 @@ public class GitflowBranchesGroup extends ActionGroup {
             return new AnAction[0];
         }
 
-        Map<String, Long> dates = null;
+        Map<String, GitflowBranchInfo> infos = null;
         GitflowProjectService service = GitflowProjectService.getInstance(repository.getProject());
         if (service != null) {
-            dates = service.getBranchDates(repository);
-            if (dates == null) {
+            infos = service.getBranchInfos(repository);
+            if (infos == null) {
                 service.requestRefresh(repository);
             }
         }
 
-        List<String> sorted = GitflowBranchDates.sortByLastCommitDescending(branches, dates);
+        List<String> sorted = GitflowBranchInfos.sortByLastCommitDescending(branches, infos);
         List<AnAction> children = new ArrayList<>(sorted.size());
         for (String branchName : sorted) {
-            Long lastCommit = dates == null ? null : dates.get(branchName);
-            children.add(new GitflowBranchActionGroup(repository, branchName, type, lastCommit));
+            GitflowBranchInfo info = infos == null ? null : infos.get(branchName);
+            children.add(new GitflowBranchActionGroup(repository, branchName, type, info));
         }
         return children.toArray(new AnAction[0]);
     }

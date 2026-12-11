@@ -6,7 +6,7 @@ plugins {
 }
 
 group = 'com.borisovcode.gitflow'
-version = '1.4.2'
+version = '1.4.3'
 
 repositories {
     mavenCentral()
@@ -94,7 +94,7 @@ intellijPlatform {
     pluginConfiguration {
         id = 'com.borisovcode.gitflow.navigator'
         name = 'Gitflow Navigator'
-        version = '1.4.2'
+        version = '1.4.3'
         description = "Gitflow Navigator - a Git Flow UI for JetBrains IDEs (IntelliJ IDEA, WebStorm, PyCharm). A maintained fork of Git Flow Integration supporting git-flow AVH and git-flow-next."
 
         vendor {
@@ -109,6 +109,13 @@ intellijPlatform {
         }
 
         changeNotes = """
+
+      <H2>Changelog for 1.4.3</H2>
+      <ul>
+        <li>Branch quick actions: Publish, Rename, Change Upstream, Copy Branch Name, Copy Checkout Command, Show Commits and Compare with</li>
+        <li>Branch rows show ahead/behind counters and a merged marker</li>
+        <li>Rename can optionally rename the branch on origin</li>
+      </ul>
 
       <H2>Changelog for 1.4.2</H2>
       <ul>

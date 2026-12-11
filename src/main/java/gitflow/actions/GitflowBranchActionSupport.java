@@ -1,7 +1,12 @@
 package gitflow.actions;
 
 import git4idea.GitRemoteBranch;
+import git4idea.commands.Git;
+import git4idea.commands.GitCommand;
+import git4idea.commands.GitCommandResult;
+import git4idea.commands.GitLineHandler;
 import git4idea.repo.GitBranchTrackInfo;
+import git4idea.repo.GitRemote;
 import git4idea.repo.GitRepository;
 import gitflow.GitflowBranchUtil;
 import org.jetbrains.annotations.NotNull;
@@ -60,5 +65,26 @@ final class GitflowBranchActionSupport {
         String name = remoteBranch.getName();
         String remote = remoteBranch.getRemote().getName();
         return name.startsWith(remote + "/") ? name.substring(remote.length() + 1) : name;
+    }
+
+    @NotNull
+    static GitCommandResult pushBranch(@NotNull GitRepository repository,
+                                       @NotNull GitRemote remote,
+                                       @NotNull String localBranch,
+                                       @NotNull String remoteBranch) {
+        GitLineHandler handler = new GitLineHandler(repository.getProject(), repository.getRoot(), GitCommand.PUSH);
+        handler.setSilent(false);
+        handler.addParameters(remote.getName(), localBranch + ":" + remoteBranch);
+        return Git.getInstance().runCommand(handler);
+    }
+
+    @NotNull
+    static GitCommandResult deleteRemoteBranch(@NotNull GitRepository repository,
+                                               @NotNull GitRemote remote,
+                                               @NotNull String remoteBranch) {
+        GitLineHandler handler = new GitLineHandler(repository.getProject(), repository.getRoot(), GitCommand.PUSH);
+        handler.setSilent(false);
+        handler.addParameters(remote.getName(), "--delete", remoteBranch);
+        return Git.getInstance().runCommand(handler);
     }
 }

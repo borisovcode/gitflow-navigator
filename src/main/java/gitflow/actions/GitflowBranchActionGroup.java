@@ -7,12 +7,13 @@ import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.Separator;
 import com.intellij.util.text.DateFormatUtil;
 import git4idea.repo.GitRepository;
+import gitflow.GitflowBranchInfo;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A branch entry in the "Branches..." submenu. Opening it reveals the branch
- * quick actions: checkout, track and delete.
+ * A branch entry in the "Branches..." submenu. Opening it reveals quick
+ * actions for that branch.
  */
 class GitflowBranchActionGroup extends ActionGroup {
 
@@ -23,8 +24,8 @@ class GitflowBranchActionGroup extends ActionGroup {
     GitflowBranchActionGroup(@NotNull GitRepository repository,
                              @NotNull String branchName,
                              @NotNull AbstractBranchAction.BranchType type,
-                             @Nullable Long lastCommitTimestamp) {
-        super(branchText(branchName, lastCommitTimestamp), true);
+                             @Nullable GitflowBranchInfo info) {
+        super(branchText(branchName, type, info), true);
         this.repository = repository;
         this.branchName = branchName;
         this.type = type;
@@ -42,18 +43,53 @@ class GitflowBranchActionGroup extends ActionGroup {
     public AnAction[] getChildren(@Nullable AnActionEvent e) {
         return new AnAction[]{
                 new CheckoutBranchAction(repository, branchName),
+                new PublishBranchAction(repository, branchName, type),
+                new RenameBranchAction(repository, branchName, type),
                 new TrackBranchAction(repository, branchName, type),
+                new ChangeUpstreamAction(repository, branchName),
+                new Separator(),
+                new CopyBranchNameAction(branchName),
+                new CopyCheckoutCommandAction(branchName),
+                new ShowCommitsAction(repository, branchName),
+                new CompareWithBaseAction(repository, branchName, type),
                 new Separator(),
                 new DeleteBranchAction(repository, branchName)
         };
     }
 
     @NotNull
-    private static String branchText(@NotNull String branchName, @Nullable Long lastCommitTimestamp) {
-        if (lastCommitTimestamp == null || lastCommitTimestamp <= 0) {
+    private static String branchText(@NotNull String branchName,
+                                     @NotNull AbstractBranchAction.BranchType type,
+                                     @Nullable GitflowBranchInfo info) {
+        if (info == null) {
             return branchName;
         }
-        String date = DateFormatUtil.formatPrettyDateTime(lastCommitTimestamp * 1000L);
-        return branchName + " — " + date;
+
+        StringBuilder text = new StringBuilder(branchName);
+        if (info.getLastCommit() > 0) {
+            text.append(" — ").append(DateFormatUtil.formatPrettyDateTime(info.getLastCommit() * 1000L));
+        }
+
+        if (info.getAhead() > 0 || info.getBehind() > 0) {
+            text.append("  ");
+            if (info.getAhead() > 0) {
+                text.append("↑").append(info.getAhead());
+            }
+            if (info.getAhead() > 0 && info.getBehind() > 0) {
+                text.append(" ");
+            }
+            if (info.getBehind() > 0) {
+                text.append("↓").append(info.getBehind());
+            }
+        }
+
+        boolean merged = (type == AbstractBranchAction.BranchType.Release
+                || type == AbstractBranchAction.BranchType.Hotfix)
+                ? info.isMergedIntoMaster()
+                : info.isMergedIntoDevelop();
+        if (merged) {
+            text.append("  · merged");
+        }
+        return text.toString();
     }
 }

@@ -9,9 +9,7 @@ import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.Messages;
 import git4idea.GitRemoteBranch;
 import git4idea.commands.Git;
-import git4idea.commands.GitCommand;
 import git4idea.commands.GitCommandResult;
-import git4idea.commands.GitLineHandler;
 import git4idea.repo.GitRemote;
 import git4idea.repo.GitRepository;
 import gitflow.GitflowErrorParser;
@@ -108,9 +106,7 @@ public class DeleteBranchAction extends DumbAwareAction {
 
     private GitCommandResult deleteRemoteBranch(@NotNull GitRemoteBranch remoteBranch) {
         GitRemote remote = remoteBranch.getRemote();
-        GitLineHandler handler = new GitLineHandler(project, repository.getRoot(), GitCommand.PUSH);
-        handler.setSilent(false);
-        handler.addParameters(remote.getName(), "--delete", GitflowBranchActionSupport.remoteBranchShortName(remoteBranch));
-        return git.runCommand(handler);
+        return GitflowBranchActionSupport.deleteRemoteBranch(
+                repository, remote, GitflowBranchActionSupport.remoteBranchShortName(remoteBranch));
     }
 }

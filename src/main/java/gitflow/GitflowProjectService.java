@@ -39,7 +39,7 @@ public class GitflowProjectService implements Disposable {
 
     private final Object lock = new Object();
     private final Map<String, GitflowConfigSnapshot> snapshots = new HashMap<>();
-    private final Map<String, Map<String, Long>> branchDates = new HashMap<>();
+    private final Map<String, Map<String, GitflowBranchInfo>> branchInfos = new HashMap<>();
     private final Map<String, Long> generations = new HashMap<>();
     private final Set<String> pendingRepositories = new LinkedHashSet<>();
     private boolean allRepositoriesPending = true;
@@ -86,17 +86,16 @@ public class GitflowProjectService implements Disposable {
     }
 
     /**
-     * Returns the last commit date (epoch seconds) of every local branch, or
-     * {@code null} while the first load is still in progress. Never performs
-     * I/O.
+     * Returns metadata for every local branch, or {@code null} while the first
+     * load is still in progress. Never performs I/O.
      */
     @Nullable
-    public Map<String, Long> getBranchDates(@Nullable GitRepository repository) {
+    public Map<String, GitflowBranchInfo> getBranchInfos(@Nullable GitRepository repository) {
         if (repository == null) {
             return null;
         }
         synchronized (lock) {
-            return branchDates.get(repository.getPresentableUrl());
+            return branchInfos.get(repository.getPresentableUrl());
         }
     }
 
@@ -172,22 +171,23 @@ public class GitflowProjectService implements Disposable {
                 snapshot = GitflowConfigSnapshot.EMPTY;
             }
 
-            Map<String, Long> dates;
+            Map<String, GitflowBranchInfo> infos;
             if (snapshot.hasGitflow()) {
                 try {
-                    dates = GitflowBranchDateLoader.load(project, repository);
+                    infos = GitflowBranchInfoLoader.load(project, repository,
+                            snapshot.getDevelopBranch(), snapshot.getMasterBranch());
                 } catch (Exception e) {
-                    LOG.warn("Could not load branch dates for " + url, e);
-                    dates = Collections.emptyMap();
+                    LOG.warn("Could not load branch metadata for " + url, e);
+                    infos = Collections.emptyMap();
                 }
             } else {
-                dates = Collections.emptyMap();
+                infos = Collections.emptyMap();
             }
 
             synchronized (lock) {
                 if (Objects.equals(generations.getOrDefault(url, 0L), generation)) {
                     snapshots.put(url, snapshot);
-                    branchDates.put(url, dates);
+                    branchInfos.put(url, infos);
                     changed = true;
                 }
             }
