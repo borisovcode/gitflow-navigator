@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <plugins>
   <plugin id="com.borisovcode.gitflow.navigator"
-          url="https://github.com/borisovcode/gitflow-navigator/releases/download/v1.4.1/gitflow-navigator-1.4.1.zip"
-          version="1.4.1">
+          url="https://github.com/borisovcode/gitflow-navigator/releases/download/v1.4.2/gitflow-navigator-1.4.2.zip"
+          version="1.4.2">
     <idea-version since-build="253" />
     <name>Gitflow Navigator</name>
     <description>Gitflow Navigator - a Git Flow UI for JetBrains IDEs (IntelliJ IDEA, WebStorm, PyCharm). A maintained fork of Git Flow Integration supporting git-flow AVH and git-flow-next.</description>
