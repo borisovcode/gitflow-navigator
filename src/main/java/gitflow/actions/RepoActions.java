@@ -40,6 +40,7 @@ class RepoActions extends BranchActionGroup implements PopupElementWithAdditiona
         actionList.add(new FinishFeatureAction(myRepo));
         actionList.add(new PublishFeatureAction(myRepo));
         actionList.add(new TrackFeatureAction(myRepo));
+        actionList.add(new GitflowBranchesGroup(myRepo, AbstractBranchAction.BranchType.Feature));
 
         //RELEASE ACTIONS
         actionList.add(new Separator("Release"));
@@ -47,6 +48,7 @@ class RepoActions extends BranchActionGroup implements PopupElementWithAdditiona
         actionList.add(new FinishReleaseAction(myRepo));
         actionList.add(new PublishReleaseAction(myRepo));
         actionList.add(new TrackReleaseAction(myRepo));
+        actionList.add(new GitflowBranchesGroup(myRepo, AbstractBranchAction.BranchType.Release));
 
         //BUGFIX ACTIONS
         actionList.add(new Separator("Bugfix"));
@@ -54,16 +56,14 @@ class RepoActions extends BranchActionGroup implements PopupElementWithAdditiona
         actionList.add(new FinishBugfixAction(myRepo));
         actionList.add(new PublishBugfixAction(myRepo));
         actionList.add(new TrackBugfixAction(myRepo));
+        actionList.add(new GitflowBranchesGroup(myRepo, AbstractBranchAction.BranchType.Bugfix));
 
         //HOTFIX ACTIONS
         actionList.add(new Separator("Hotfix"));
         actionList.add(new StartHotfixAction(myRepo));
         actionList.add(new FinishHotfixAction(myRepo));
         actionList.add(new PublishHotfixAction(myRepo));
-
-        //EXISTING BRANCHES
-        actionList.add(new Separator("Branches"));
-        actionList.add(new GitflowBranchesGroup(myRepo));
+        actionList.add(new GitflowBranchesGroup(myRepo, AbstractBranchAction.BranchType.Hotfix));
 
         if (includeAdvanced) {
             actionList.add(new Separator("Advanced"));

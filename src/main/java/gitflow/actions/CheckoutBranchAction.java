@@ -22,7 +22,7 @@ public class CheckoutBranchAction extends DumbAwareAction {
     private final String branchName;
 
     CheckoutBranchAction(@NotNull GitRepository repository, @NotNull String branchName) {
-        super(branchName, "Check out '" + branchName + "'", null);
+        super("Checkout", "Check out '" + branchName + "'", null);
         this.repository = repository;
         this.project = repository.getProject();
         this.branchName = branchName;

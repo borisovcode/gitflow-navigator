@@ -3,79 +3,84 @@ package gitflow.actions;
 import com.intellij.openapi.actionSystem.ActionGroup;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.AnActionEvent;
-import com.intellij.openapi.actionSystem.DefaultActionGroup;
-import com.intellij.openapi.project.DumbAwareAction;
 import git4idea.repo.GitRepository;
+import gitflow.GitflowBranchDates;
 import gitflow.GitflowBranchUtil;
 import gitflow.GitflowBranchUtilManager;
+import gitflow.GitflowProjectService;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 /**
- * Lists the git-flow branches that exist in the repository, grouped by branch type.
- * Selecting a branch checks it out, which makes "continue working on feature/login"
- * a single menu click instead of a trip to the Git branches popup.
+ * A "Branches..." submenu for one git-flow branch type. It lists the existing
+ * branches of that type, newest first by last commit date, and checks out the
+ * selected branch.
  */
 public class GitflowBranchesGroup extends ActionGroup {
 
     private final GitRepository repository;
+    private final AbstractBranchAction.BranchType type;
 
-    GitflowBranchesGroup(@NotNull GitRepository repository) {
-        super("Branches", true);
+    GitflowBranchesGroup(@NotNull GitRepository repository,
+                         @NotNull AbstractBranchAction.BranchType type) {
+        super("Branches...", true);
         this.repository = repository;
-        getTemplatePresentation().setDescription("Existing git-flow branches");
+        this.type = type;
+        getTemplatePresentation().setDescription("Existing " + type.name() + " branches");
     }
 
     @NotNull
     @Override
     public AnAction[] getChildren(@Nullable AnActionEvent e) {
         GitflowBranchUtil branchUtil = GitflowBranchUtilManager.getBranchUtil(repository);
-        if (!branchUtil.hasGitflow()) {
+        List<String> branches = getBranchNames(branchUtil);
+        if (branches.isEmpty()) {
             return new AnAction[0];
         }
 
-        List<AnAction> groups = new ArrayList<>();
-        addType(groups, branchUtil, "Feature", branchUtil.getPrefixFeature());
-        addType(groups, branchUtil, "Release", branchUtil.getPrefixRelease());
-        addType(groups, branchUtil, "Hotfix", branchUtil.getPrefixHotfix());
-        addType(groups, branchUtil, "Bugfix", branchUtil.getPrefixBugfix());
-
-        if (groups.isEmpty()) {
-            DumbAwareAction none = new DumbAwareAction("No git-flow branches") {
-                @Override
-                public void actionPerformed(@NotNull AnActionEvent event) {
-                }
-
-                @Override
-                public void update(@NotNull AnActionEvent event) {
-                    event.getPresentation().setEnabled(false);
-                }
-            };
-            groups.add(none);
+        Map<String, Long> dates = null;
+        GitflowProjectService service = GitflowProjectService.getInstance(repository.getProject());
+        if (service != null) {
+            dates = service.getBranchDates(repository);
+            if (dates == null) {
+                service.requestRefresh(repository);
+            }
         }
 
-        return groups.toArray(new AnAction[0]);
+        List<String> sorted = GitflowBranchDates.sortByLastCommitDescending(branches, dates);
+        List<AnAction> children = new ArrayList<>(sorted.size());
+        for (String branchName : sorted) {
+            Long lastCommit = dates == null ? null : dates.get(branchName);
+            children.add(new GitflowBranchActionGroup(repository, branchName, type, lastCommit));
+        }
+        return children.toArray(new AnAction[0]);
     }
 
-    private void addType(@NotNull List<AnAction> target,
-                         @NotNull GitflowBranchUtil branchUtil,
-                         @NotNull String typeName,
-                         @Nullable String prefix) {
-        if (prefix == null) {
-            return;
-        }
-        ArrayList<String> branches = branchUtil.filterBranchListByPrefix(branchUtil.getLocalBranchNames(), prefix);
-        if (branches.isEmpty()) {
-            return;
-        }
+    @Override
+    public void update(@NotNull AnActionEvent e) {
+        GitflowBranchUtil branchUtil = GitflowBranchUtilManager.getBranchUtil(repository);
+        e.getPresentation().setEnabledAndVisible(!getBranchNames(branchUtil).isEmpty());
+    }
 
-        DefaultActionGroup group = new DefaultActionGroup(typeName, true);
-        for (String fullName : branches) {
-            group.add(new CheckoutBranchAction(repository, fullName));
+    @NotNull
+    private List<String> getBranchNames(@NotNull GitflowBranchUtil branchUtil) {
+        if (!branchUtil.hasGitflow()) {
+            return Collections.emptyList();
         }
-        target.add(group);
+        String prefix = getPrefix(branchUtil);
+        if (prefix == null) {
+            return Collections.emptyList();
+        }
+        return branchUtil.filterBranchListByPrefix(branchUtil.getLocalBranchNames(), prefix);
+    }
+
+    @Nullable
+    private String getPrefix(@NotNull GitflowBranchUtil branchUtil) {
+        return GitflowBranchActionSupport.prefix(branchUtil, type);
     }
 }

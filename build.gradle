@@ -6,7 +6,7 @@ plugins {
 }
 
 group = 'com.borisovcode.gitflow'
-version = '1.4.1'
+version = '1.4.2'
 
 repositories {
     mavenCentral()
@@ -94,7 +94,7 @@ intellijPlatform {
     pluginConfiguration {
         id = 'com.borisovcode.gitflow.navigator'
         name = 'Gitflow Navigator'
-        version = '1.4.1'
+        version = '1.4.2'
         description = "Gitflow Navigator - a Git Flow UI for JetBrains IDEs (IntelliJ IDEA, WebStorm, PyCharm). A maintained fork of Git Flow Integration supporting git-flow AVH and git-flow-next."
 
         vendor {
@@ -109,6 +109,19 @@ intellijPlatform {
         }
 
         changeNotes = """
+
+      <H2>Changelog for 1.4.2</H2>
+      <ul>
+        <li>Each Feature, Release, Hotfix and Bugfix section now has its own Branches... submenu</li>
+        <li>Branch entries show the last commit date and are sorted newest first</li>
+        <li>Opening a branch provides quick actions: Checkout, Track and Delete</li>
+        <li>Delete can remove the branch locally or both locally and on origin</li>
+      </ul>
+
+      <H2>Changelog for 1.4.1</H2>
+      <ul>
+        <li>Fixed an EDT deadlock that could freeze the IDE while git-flow configuration was refreshed in a Python project with virtualenv hooks enabled</li>
+      </ul>
 
       <H2>Changelog for 1.4.0</H2>
       <ul>

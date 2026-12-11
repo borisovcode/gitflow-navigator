@@ -14,6 +14,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -38,6 +39,7 @@ public class GitflowProjectService implements Disposable {
 
     private final Object lock = new Object();
     private final Map<String, GitflowConfigSnapshot> snapshots = new HashMap<>();
+    private final Map<String, Map<String, Long>> branchDates = new HashMap<>();
     private final Map<String, Long> generations = new HashMap<>();
     private final Set<String> pendingRepositories = new LinkedHashSet<>();
     private boolean allRepositoriesPending = true;
@@ -80,6 +82,21 @@ public class GitflowProjectService implements Disposable {
         }
         synchronized (lock) {
             return snapshots.get(repository.getPresentableUrl());
+        }
+    }
+
+    /**
+     * Returns the last commit date (epoch seconds) of every local branch, or
+     * {@code null} while the first load is still in progress. Never performs
+     * I/O.
+     */
+    @Nullable
+    public Map<String, Long> getBranchDates(@Nullable GitRepository repository) {
+        if (repository == null) {
+            return null;
+        }
+        synchronized (lock) {
+            return branchDates.get(repository.getPresentableUrl());
         }
     }
 
@@ -155,9 +172,22 @@ public class GitflowProjectService implements Disposable {
                 snapshot = GitflowConfigSnapshot.EMPTY;
             }
 
+            Map<String, Long> dates;
+            if (snapshot.hasGitflow()) {
+                try {
+                    dates = GitflowBranchDateLoader.load(project, repository);
+                } catch (Exception e) {
+                    LOG.warn("Could not load branch dates for " + url, e);
+                    dates = Collections.emptyMap();
+                }
+            } else {
+                dates = Collections.emptyMap();
+            }
+
             synchronized (lock) {
                 if (Objects.equals(generations.getOrDefault(url, 0L), generation)) {
                     snapshots.put(url, snapshot);
+                    branchDates.put(url, dates);
                     changed = true;
                 }
             }

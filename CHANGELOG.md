@@ -6,6 +6,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Each Feature, Release, Hotfix and Bugfix section now has its own
+  **Branches...** submenu showing the last commit date next to every branch.
+- Opening a branch now provides quick actions: **Checkout**, **Track &lt;type&gt;**
+  (set the upstream remote branch) and **Delete...**. Delete asks whether the
+  remote branch on origin should be removed as well.
+
+### Changed
+- Branches are sorted by last update date, newest first, instead of by name.
+
+## [1.4.1] - 2026-12-10
+
 ### Fixed
 - EDT deadlock when the git-flow status bar widget refreshed while a Python
   virtualenv was configured for Git hooks: the git-flow configuration is now
@@ -176,7 +188,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Based on *Git Flow Integration* by Opher Vishnia and contributors
   (Apache License 2.0). See [NOTICE](NOTICE).
 
-[Unreleased]: https://github.com/borisovcode/gitflow-navigator/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/borisovcode/gitflow-navigator/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/borisovcode/gitflow-navigator/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/borisovcode/gitflow-navigator/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/borisovcode/gitflow-navigator/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/borisovcode/gitflow-navigator/compare/v1.2.0...v1.2.1
