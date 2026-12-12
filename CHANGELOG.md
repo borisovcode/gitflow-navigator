@@ -6,6 +6,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-11
+
+### Added
+- **Release cockpit** before **Start Release**:
+  - suggests the next semantic version from the latest tag and the commits since it;
+  - shows the commits that will be included in the release;
+  - generates a Markdown release-notes section grouped by conventional
+    commit type (features, fixes, breaking changes and so on);
+  - can bump the version in `package.json`, `composer.json`,
+    `gradle.properties`, `build.gradle`, `build.gradle.kts`, `pom.xml`,
+    `Cargo.toml`, `pyproject.toml` and `Chart.yaml` on the new release branch.
+- The generated release notes can be copied from the dialog with one click.
+
 ## [1.4.3] - 2026-12-11
 
 ### Added
@@ -200,7 +213,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Based on *Git Flow Integration* by Opher Vishnia and contributors
   (Apache License 2.0). See [NOTICE](NOTICE).
 
-[Unreleased]: https://github.com/borisovcode/gitflow-navigator/compare/v1.4.3...HEAD
+[Unreleased]: https://github.com/borisovcode/gitflow-navigator/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/borisovcode/gitflow-navigator/compare/v1.4.3...v1.5.0
 [1.4.3]: https://github.com/borisovcode/gitflow-navigator/compare/v1.4.2...v1.4.3
 [1.4.2]: https://github.com/borisovcode/gitflow-navigator/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/borisovcode/gitflow-navigator/compare/v1.4.0...v1.4.1

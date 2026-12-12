@@ -6,7 +6,7 @@ plugins {
 }
 
 group = 'com.borisovcode.gitflow'
-version = '1.4.3'
+version = '1.5.0'
 
 repositories {
     mavenCentral()
@@ -94,7 +94,7 @@ intellijPlatform {
     pluginConfiguration {
         id = 'com.borisovcode.gitflow.navigator'
         name = 'Gitflow Navigator'
-        version = '1.4.3'
+        version = '1.5.0'
         description = "Gitflow Navigator - a Git Flow UI for JetBrains IDEs (IntelliJ IDEA, WebStorm, PyCharm). A maintained fork of Git Flow Integration supporting git-flow AVH and git-flow-next."
 
         vendor {
@@ -109,6 +109,13 @@ intellijPlatform {
         }
 
         changeNotes = """
+
+      <H2>Changelog for 1.5.0</H2>
+      <ul>
+        <li>Release cockpit before Start Release: suggests the next semantic version, shows the commits since the last tag and generates Markdown release notes from conventional commits</li>
+        <li>Optional version bump in package.json, composer.json, gradle.properties, build.gradle, build.gradle.kts, pom.xml, Cargo.toml, pyproject.toml and Chart.yaml on the new release branch</li>
+        <li>Copy Release Notes from the dialog with one click</li>
+      </ul>
 
       <H2>Changelog for 1.4.3</H2>
       <ul>

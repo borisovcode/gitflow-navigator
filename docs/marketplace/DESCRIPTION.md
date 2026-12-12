@@ -19,6 +19,12 @@ extended to support both major git-flow CLI implementations.
 - **Finish preview** — before a finish the plugin states exactly what will happen:
   which branches will be merged, which tag will be created and whether the source
   branch will be deleted.
+- **Release cockpit** — before starting a release the plugin suggests the next
+  semantic version from the latest tag and the commits since it, shows those
+  commits, generates Markdown release notes grouped by conventional commit type,
+  and can bump the version in `package.json`, `composer.json`, Gradle,
+  `gradle.properties`, Maven, `Cargo.toml`, `pyproject.toml` and `Chart.yaml` on
+  the new release branch.
 - **Restore a finished branch** — *Advanced → Restore Finished Branch* re-creates a
   branch deleted by a previous finish at the commit it pointed to. History is never
   rewritten.

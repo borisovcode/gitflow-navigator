@@ -1,15 +1,15 @@
 # Marketplace upload sheet
 
-Everything needed to fill the **Upload plugin** form for **Gitflow Navigator 1.4.0**.
+Everything needed to fill the **Upload plugin** form for **Gitflow Navigator 1.5.0**.
 
 > The Marketplace token is **not** stored in this repository and must never be
 > committed. Revoke and reissue it in your JetBrains Account after publishing.
 
 ## Release status
 
-- **1.4.0 uploaded via the Marketplace API on 2026-12-05.**
-- Update ID `1232476`; the API returns `approve=false`, `listed=false` until
-  moderation completes.
+- **1.5.0 is prepared for the Marketplace.** Push tag `v1.5.0` to let the release
+  workflow build, test and upload it automatically.
+- The previous release, 1.4.0, was uploaded via the Marketplace API on 2026-12-05.
 - Declared `since-build=253`; the Marketplace compatibility list resolves to
   **2025.3+** for IDEA, WebStorm, PyCharm and the other IntelliJ-based IDEs.
 - Future `v*` tags are published automatically by the release workflow through
@@ -19,11 +19,11 @@ Everything needed to fill the **Upload plugin** form for **Gitflow Navigator 1.4
 
 | Property | Value |
 | --- | --- |
-| File | `build/distributions/gitflow-navigator-1.4.0.zip` |
-| Size | 186 479 bytes (182 KB) |
-| SHA-256 | `6c126522e26a631b861bf100116ae048f584dc372bf22ae842e4252e12414d82` |
+| File | `build/distributions/gitflow-navigator-1.5.0.zip` |
+| Size | 279 000 bytes (272 KB) |
+| SHA-256 | `600f483ed6c1ffdb63f91883f70fb4076543dc1e316ac592e42da86b6e049b65` |
 | Plugin ID | `com.borisovcode.gitflow.navigator` |
-| Version | `1.4.0` |
+| Version | `1.5.0` |
 | `since-build` | `253` (2025.3) |
 | `until-build` | none (no upper bound) |
 | Depends on | `com.intellij.modules.vcs`, `com.intellij.tasks`, `Git4Idea` |
@@ -51,15 +51,17 @@ Everything needed to fill the **Upload plugin** form for **Gitflow Navigator 1.4
 | Screenshots | `docs/marketplace/screenshots/01-menu.png`, `02-start-feature.png`, `03-options.png` |
 | Description | [`DESCRIPTION.md`](DESCRIPTION.md) |
 
-## What's new (release notes for 1.4.0)
+## What's new (release notes for 1.5.0)
 
 ```text
-IntelliJ Platform 2025.3 and 2026.1 support: the plugin is compiled for Java 21
-and now declares since-build=253, so the same build runs on 2025.3, 2026.1,
-2026.2 and 2026.3.
-Verified with the IntelliJ Plugin Verifier against WebStorm 2025.3 / 2026.1 /
-2026.3 and PyCharm 2026.2 / 2026.3.
-Migration guide from the original Git Flow Integration plugin.
+Release cockpit before Start Release: suggests the next semantic version from
+the latest tag and the commits since it, shows the commits that will be included,
+and generates Markdown release notes grouped by conventional commit type
+(features, fixes, breaking changes and so on).
+Optional version bump in package.json, composer.json, gradle.properties,
+build.gradle, build.gradle.kts, pom.xml, Cargo.toml, pyproject.toml and
+Chart.yaml on the new release branch.
+Copy Release Notes from the dialog with one click.
 ```
 
 ## Screenshot URLs (public, return HTTP 200)
@@ -90,7 +92,7 @@ dashboard with the ZIP from `build/distributions/`.
 - [ ] Email of the account is verified
 - [ ] Vendor profile **BORISOVCODE** selected
 - [ ] Developer Agreement accepted
-- [ ] ZIP uploaded (182 KB, well under the 400 MB limit)
+- [ ] ZIP uploaded (272 KB, well under the 400 MB limit)
 - [ ] Description pasted from [`DESCRIPTION.md`](DESCRIPTION.md)
 - [ ] Tags and category set
 - [ ] License **Apache 2.0** + source code URL filled
