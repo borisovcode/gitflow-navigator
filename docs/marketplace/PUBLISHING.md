@@ -7,8 +7,9 @@ Everything needed to fill the **Upload plugin** form for **Gitflow Navigator 1.5
 
 ## Release status
 
-- **1.5.0 is prepared for the Marketplace.** Push tag `v1.5.0` to let the release
-  workflow build, test and upload it automatically.
+- **1.5.0 was uploaded via the Marketplace API on 2026-12-12** by the release
+  workflow. The update is pending moderation; the public updates list still
+  shows 1.4.3 until it is approved.
 - The previous release, 1.4.0, was uploaded via the Marketplace API on 2026-12-05.
 - Declared `since-build=253`; the Marketplace compatibility list resolves to
   **2025.3+** for IDEA, WebStorm, PyCharm and the other IntelliJ-based IDEs.
@@ -20,8 +21,8 @@ Everything needed to fill the **Upload plugin** form for **Gitflow Navigator 1.5
 | Property | Value |
 | --- | --- |
 | File | `build/distributions/gitflow-navigator-1.5.0.zip` |
-| Size | 279 000 bytes (272 KB) |
-| SHA-256 | `600f483ed6c1ffdb63f91883f70fb4076543dc1e316ac592e42da86b6e049b65` |
+| Size | 279 007 bytes (273 KB) |
+| SHA-256 | `318e8ce1957451dac0e83fb27d092c4f1f0989158abe43f7c05a3011e32e129d` |
 | Plugin ID | `com.borisovcode.gitflow.navigator` |
 | Version | `1.5.0` |
 | `since-build` | `253` (2025.3) |
@@ -92,7 +93,7 @@ dashboard with the ZIP from `build/distributions/`.
 - [ ] Email of the account is verified
 - [ ] Vendor profile **BORISOVCODE** selected
 - [ ] Developer Agreement accepted
-- [ ] ZIP uploaded (272 KB, well under the 400 MB limit)
+- [ ] ZIP uploaded (273 KB, well under the 400 MB limit)
 - [ ] Description pasted from [`DESCRIPTION.md`](DESCRIPTION.md)
 - [ ] Tags and category set
 - [ ] License **Apache 2.0** + source code URL filled
